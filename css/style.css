@@ -25,6 +25,7 @@ body {
   color: var(--ink-cream);
   text-align: center;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 canvas {
@@ -38,7 +39,18 @@ canvas {
   inset: -2%;
   width: 104%;
   height: 104%;
+  z-index: 0;
   will-change: transform;
+}
+
+#gl {
+  z-index: 0;
+}
+
+/* Foreground crackers, sparks, floating balloons, snow & phone tap bursts */
+#fx-front {
+  z-index: 4;
+  pointer-events: none;
 }
 
 /* Subtle background dim scrim for the special "One More Surprise" sky text firework */
@@ -46,7 +58,7 @@ canvas {
   position: fixed;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(circle at 50% 44%, rgba(2, 4, 14, 0.25), rgba(1, 2, 10, 0.62));
+  background: radial-gradient(circle at 50% 44%, rgba(2, 4, 14, 0.25), rgba(1, 2, 10, 0.68));
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.9s ease;
@@ -56,7 +68,8 @@ body.surprise-mode #dim {
   opacity: 1;
 }
 
-body.surprise-mode #greet {
+body.surprise-mode #greet,
+body.surprise-mode .dock {
   opacity: 0;
   visibility: hidden;
   transform: scale(0.96);
@@ -72,16 +85,20 @@ body.surprise-mode #greet {
   justify-content: center;
   align-items: center;
   gap: 10px;
-  padding: 16px;
+  padding: 58px 16px 76px;
   pointer-events: none;
   text-shadow: 0 2px 18px #000, 0 0 4px #000;
-  transition: opacity 1.2s, transform 1.2s, visibility 1.2s;
+  transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+}
+
+#intro {
+  padding: 16px;
 }
 
 .stage.off {
   opacity: 0;
   visibility: hidden;
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 h1,
@@ -94,6 +111,20 @@ h2,
 h1 {
   font-size: clamp(2rem, 6vw, 4rem);
   line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 5.2vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  text-transform: uppercase;
+  color: #f3dba2;
+  opacity: 0.9;
 }
 
 .gold,
@@ -121,9 +152,104 @@ h1 {
   }
 }
 
+.off {
+  display: none !important;
+}
+
+/* Override display:none for animated full-screen stages/overlays/dock */
+.stage.off,
+.surprise.off,
+.dock.off {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* ==========================================================================
-   TASK 2A — HAPPY NEW YEAR cinematic heading
-   Preserves exact font, size, color feel, and position.
+   Optional Photo Upload Controls & Medallion
+   ========================================================================== */
+
+.photo-pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.photo-chip {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 999px;
+  background: rgba(5, 7, 18, 0.65);
+  border: 1px solid rgba(233, 198, 111, 0.5);
+  color: #f7e6bd;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.photo-chip:hover {
+  border-color: #f5d37e;
+  background: rgba(25, 20, 8, 0.8);
+}
+
+.photo-mini-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #e9c66f;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.photo-mini-wrap img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.photo-clear {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  line-height: 16px;
+  font-size: 12px;
+  border-radius: 50%;
+  background: #1d1507;
+  border: 1px solid #e9c66f;
+  color: #fff2c9;
+}
+
+.greet-photo-badge {
+  width: clamp(58px, 10vmin, 82px);
+  height: clamp(58px, 10vmin, 82px);
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #9c7324, #fff1bd, #d5a23d);
+  box-shadow: 0 0 22px rgba(245, 202, 102, 0.48), 0 6px 20px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+  cursor: pointer;
+  margin-bottom: -2px;
+}
+
+.greet-photo-badge img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   TASK 2A — HAPPY NEW YEAR cinematic heading (preserved design)
    ========================================================================== */
 
 .hny-title {
@@ -141,7 +267,6 @@ h1 {
   overflow: visible;
 }
 
-/* Occasional tiny golden sparkle passing across the heading */
 .hny-title::after {
   content: "";
   position: absolute;
@@ -203,27 +328,18 @@ h1 {
   animation: hnySheen 7.5s ease-in-out calc(1.1s + var(--i, 0) * 35ms) infinite;
 }
 
-/* Hover-triggered golden shimmer wave */
 .hny-title.shimmer-burst .hny-char {
   animation: hnyHoverShimmer 0.95s cubic-bezier(0.25, 0.8, 0.3, 1) calc(var(--i, 0) * 24ms) 1 both;
 }
 
 @keyframes hnyFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 @keyframes hnySheen {
-  0%, 60%, 100% {
-    background-position: 130% 0;
-  }
-  30% {
-    background-position: -30% 0;
-  }
+  0%, 60%, 100% { background-position: 130% 0; }
+  30% { background-position: -30% 0; }
 }
 
 @keyframes hnyHoverShimmer {
@@ -242,27 +358,13 @@ h1 {
 }
 
 @keyframes hnySparkleGlide {
-  0%, 68%, 100% {
-    left: -6%;
-    top: 48%;
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
-  }
-  74% {
-    opacity: 0.95;
-    transform: scale(1) rotate(35deg);
-  }
-  84% {
-    left: 103%;
-    top: 28%;
-    opacity: 0;
-    transform: scale(0.25) rotate(110deg);
-  }
+  0%, 68%, 100% { left: -6%; top: 48%; opacity: 0; transform: scale(0.3) rotate(0deg); }
+  74% { opacity: 0.95; transform: scale(1) rotate(35deg); }
+  84% { left: 103%; top: 28%; opacity: 0; transform: scale(0.25) rotate(110deg); }
 }
 
 /* ==========================================================================
    TASK 2B — 2027 Interactive metallic focal highlight
-   Preserves exact Cormorant Garamond size, weight, lining-nums, gold palette.
    ========================================================================== */
 
 .year {
@@ -337,21 +439,13 @@ h1 {
 }
 
 @keyframes digitShimmer {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 
 @keyframes digitFloat {
-  0%, 100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -4px;
-  }
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
 }
 
 @keyframes digitBurstGlow {
@@ -383,7 +477,7 @@ h1 {
 }
 
 /* ==========================================================================
-   TASK 2C — Personalized name animation ("Dear Aditya,")
+   TASK 2C & 2D — Personalized name & clickable wish crossfade
    ========================================================================== */
 
 .name {
@@ -399,7 +493,6 @@ h1 {
   filter: none;
 }
 
-/* Subtle breathing halo behind the personalized name */
 .name::before {
   content: "";
   position: absolute;
@@ -470,28 +563,14 @@ h1 {
 }
 
 @keyframes nameSweep {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 
 @keyframes nameHalo {
-  0%, 100% {
-    opacity: 0.62;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
+  0%, 100% { opacity: 0.62; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
-
-/* ==========================================================================
-   TASK 2D — Clickable personalized greeting wish with smooth crossfade
-   ========================================================================== */
 
 p {
   max-width: 520px;
@@ -533,13 +612,538 @@ p {
 }
 
 /* ==========================================================================
-   TASK 3 — Special sky text firework overlay ("MAKE 2027 UNFORGETTABLE")
+   NEW SCREEN 2 — Christmas Tree Magic (#xmas)
+   ========================================================================== */
+
+.festive-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.festive-garland {
+  display: block;
+  width: min(100%, 1080px);
+  max-height: 92px;
+  object-fit: cover;
+  object-position: center top;
+  margin: 0 auto;
+  opacity: 0.92;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.7));
+}
+
+.festive-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-height: 76px;
+  object-fit: cover;
+  opacity: 0.95;
+  animation: lightsTwinkle 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes lightsTwinkle {
+  0% { opacity: 0.72; filter: brightness(0.95) drop-shadow(0 0 6px rgba(255, 214, 120, 0.35)); }
+  100% { opacity: 1; filter: brightness(1.22) drop-shadow(0 0 14px rgba(255, 225, 138, 0.65)); }
+}
+
+.hang-ornament {
+  position: fixed;
+  top: -10px;
+  width: clamp(46px, 8vw, 76px);
+  pointer-events: none;
+  transform-origin: top center;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
+  animation: ornamentSway 4.8s ease-in-out infinite;
+  z-index: -1;
+}
+
+.hang-left {
+  left: clamp(8px, 4vw, 48px);
+}
+
+.hang-right {
+  right: clamp(8px, 4vw, 48px);
+  animation-delay: -2.4s;
+}
+
+@keyframes ornamentSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.xmas-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 52px);
+  max-width: 920px;
+  width: 100%;
+}
+
+.tree-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(360px, 42vw);
+  max-height: 62vh;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tree-aura {
+  position: absolute;
+  inset: 6% 4% 2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 102, 0.32), rgba(255, 90, 90, 0.12) 45%, rgba(0, 0, 0, 0) 72%);
+  filter: blur(18px);
+  transition: background 0.6s ease, opacity 0.6s ease;
+  z-index: -1;
+  animation: auraPulse 3.6s ease-in-out infinite;
+}
+
+.xmas-stage[data-glow="emerald"] .tree-aura {
+  background: radial-gradient(circle, rgba(110, 255, 175, 0.3), rgba(255, 214, 110, 0.16) 45%, transparent 72%);
+}
+
+.xmas-stage[data-glow="ruby"] .tree-aura {
+  background: radial-gradient(circle, rgba(255, 105, 120, 0.34), rgba(255, 214, 110, 0.18) 45%, transparent 72%);
+}
+
+@keyframes auraPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.78; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.xmas-tree-img {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.85)) brightness(1.06);
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.tree-wrap:hover .xmas-tree-img {
+  transform: scale(1.02);
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.9)) brightness(1.14);
+}
+
+.tree-bulbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tree-bulb {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px currentColor, 0 0 22px currentColor;
+  animation: bulbBlink 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes bulbBlink {
+  0% { opacity: 0.32; transform: translate(-50%, -50%) scale(0.75); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+}
+
+.xmas-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.xmas-title {
+  font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+}
+
+.xmas-name {
+  font: 600 italic clamp(1.45rem, 3.6vw, 2.2rem) "Cormorant Garamond", Georgia, serif;
+  color: #fff2cc;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 208, 108, 0.4);
+}
+
+.xmas-wish {
+  pointer-events: auto;
+  cursor: pointer;
+  line-height: 1.5;
+  color: #f4ead6;
+  transition: opacity 0.28s ease;
+}
+
+.xmas-wish.is-swapping {
+  opacity: 0;
+}
+
+.tap-hint {
+  font-size: 11px;
+  opacity: 0.68;
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   NEW SCREEN 3 — Santa's Midnight Visit (#santa)
+   ========================================================================== */
+
+.sleigh-sky {
+  position: fixed;
+  top: clamp(66px, 12vh, 108px);
+  left: 0;
+  right: 0;
+  height: clamp(72px, 14vh, 115px);
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.sleigh-img {
+  position: absolute;
+  top: 0;
+  left: -340px;
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(255, 214, 110, 0.45));
+  animation: sleighFly 14s linear infinite;
+}
+
+@keyframes sleighFly {
+  0% { transform: translateX(0) translateY(8px) rotate(-3deg); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translateX(calc(50vw + 160px)) translateY(-10px) rotate(1deg); }
+  92% { opacity: 1; }
+  100% { transform: translateX(calc(100vw + 420px)) translateY(6px) rotate(-2deg); opacity: 0; }
+}
+
+.santa-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 44px);
+  max-width: 900px;
+  width: 100%;
+  margin-top: clamp(32px, 7vh, 64px);
+}
+
+.santa-figure {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(350px, 44vw);
+  animation: santaBob 4.2s ease-in-out infinite;
+}
+
+@keyframes santaBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.santa-img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.85));
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+.santa-photo-orb {
+  position: absolute;
+  bottom: 10%;
+  right: 6%;
+  width: clamp(58px, 10vmin, 82px);
+  height: clamp(58px, 10vmin, 82px);
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #c93333, #fff0be, #c99230);
+  box-shadow: 0 0 22px rgba(255, 214, 118, 0.55), 0 8px 20px rgba(0, 0, 0, 0.8);
+}
+
+.santa-photo-orb img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.santa-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 390px;
+}
+
+.santa-title {
+  font-size: clamp(2rem, 5.8vw, 3.3rem);
+}
+
+.gift-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: none;
+  border: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.gift-img {
+  width: clamp(92px, 18vmin, 134px);
+  height: auto;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 18px rgba(255, 198, 92, 0.35));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: giftWiggle 3.4s ease-in-out infinite;
+}
+
+.gift-trigger:hover .gift-img {
+  transform: scale(1.08);
+}
+
+.gift-trigger.is-pop .gift-img {
+  animation: giftPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes giftWiggle {
+  0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+  78% { transform: rotate(-5deg) scale(1.04); }
+  84% { transform: rotate(5deg) scale(1.05); }
+  90% { transform: rotate(-3deg) scale(1.02); }
+}
+
+@keyframes giftPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18) rotate(-4deg); }
+  70% { transform: scale(0.96) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
+.gift-cta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f8dfa1;
+}
+
+.gift-reveal {
+  min-height: 2.6em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+  font-style: italic;
+  color: #fff3d6;
+  line-height: 1.35;
+  text-shadow: 0 2px 12px #000, 0 0 16px rgba(255, 208, 108, 0.35);
+}
+
+/* ==========================================================================
+   NEW SCREEN 4 — Countdown, Wreath Photo Keepsake & 2027 Blessing Cards
+   ========================================================================== */
+
+.mem-title {
+  font-size: clamp(1.9rem, 5.2vw, 3rem);
+}
+
+.countdown-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cd-card {
+  min-width: 158px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(5, 9, 24, 0.68);
+  border: 1px solid rgba(233, 198, 111, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.cd-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #e8cf8d;
+  opacity: 0.9;
+}
+
+.cd-time {
+  margin-top: 2px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+  color: #fff6de;
+}
+
+.mem-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 42px);
+  max-width: 880px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.wreath-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.wreath-frame {
+  position: relative;
+  width: clamp(168px, 30vmin, 232px);
+  height: clamp(168px, 30vmin, 232px);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.wreath-photo-slot {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle, rgba(22, 30, 58, 0.92), rgba(6, 9, 22, 0.95));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wreath-photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wreath-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #f4dfac;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.wreath-placeholder span {
+  font-size: 26px;
+}
+
+.wreath-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.8));
+}
+
+.photo-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.blessings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 390px;
+  width: 100%;
+}
+
+.blessings-heading {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #efd79f;
+}
+
+.blessings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blessing-card {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(20, 16, 8, 0.82), rgba(7, 11, 28, 0.86));
+  border: 1px solid rgba(233, 198, 111, 0.55);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.35s ease;
+}
+
+.blessing-card:hover {
+  transform: translateY(-2px);
+  border-color: #f7d982;
+}
+
+.blessing-front {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #fae7b6;
+}
+
+.blessing-front small {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.blessing-back {
+  display: none;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.3vw, 1.18rem);
+  line-height: 1.3;
+  color: #fff6df;
+}
+
+.blessing-card.is-open {
+  background: linear-gradient(135deg, rgba(58, 42, 12, 0.86), rgba(16, 22, 46, 0.9));
+  border-color: #f6d57c;
+  box-shadow: 0 0 18px rgba(245, 200, 96, 0.26);
+}
+
+.blessing-card.is-open .blessing-front {
+  display: none;
+}
+
+.blessing-card.is-open .blessing-back {
+  display: block;
+}
+
+/* ==========================================================================
+   Extended Special Sky Firework Reveal ("MAKE 2027 UNFORGETTABLE")
    ========================================================================== */
 
 .surprise {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -607,6 +1211,20 @@ p {
     transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.85s;
 }
 
+.surprise-hint {
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 238, 196, 0.65);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.surprise.is-showing.show-hint .surprise-hint {
+  opacity: 1;
+}
+
 .surprise.is-showing .surprise-eyebrow,
 .surprise.is-showing .surprise-main,
 .surprise.is-showing .surprise-name {
@@ -615,11 +1233,49 @@ p {
 }
 
 /* ==========================================================================
-   Controls & preserved layout styling
+   Bottom Screen Dock (compact, mobile thumb-friendly)
+   ========================================================================== */
+
+.dock {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(5, 8, 22, 0.72);
+  border: 1px solid rgba(233, 198, 111, 0.42);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s ease;
+}
+
+.dock button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  color: #e9d9b4;
+  white-space: nowrap;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.dock button.active {
+  background: linear-gradient(100deg, #c29136, #f8e3a0);
+  color: #1a1204;
+}
+
+/* ==========================================================================
+   Core Buttons, Inputs, Audio Bar & Track Selector
    ========================================================================== */
 
 input,
-button {
+button,
+select {
   pointer-events: auto;
   font: 500 15px Jost, sans-serif;
   color: inherit;
@@ -663,29 +1319,167 @@ button {
 
 #audio {
   position: fixed;
-  z-index: 3;
+  z-index: 6;
   top: calc(8px + env(safe-area-inset-top, 0px));
   right: 8px;
   display: flex;
   gap: 8px;
   align-items: center;
   font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(4, 7, 20, 0.68);
+  border: 1px solid rgba(233, 198, 111, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+#audio button {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.audio-drawer-btn {
+  display: none;
+}
+
+.audio-panel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#audio select {
+  background: rgba(5, 8, 22, 0.88);
+  border: 1px solid rgba(233, 198, 111, 0.55);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #f8e7be;
+  cursor: pointer;
+}
+
+#audio label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 #audio input {
-  width: 60px;
+  width: 58px;
   padding: 0;
   pointer-events: auto;
 }
 
 #note {
   position: fixed;
-  z-index: 3;
-  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  bottom: calc(5px + env(safe-area-inset-bottom, 0px));
   width: 100%;
   font-size: 11px;
-  opacity: 0.6;
+  opacity: 0.65;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   Mobile-first responsive layout (390px phones and tablets)
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  .audio-drawer-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .audio-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 200px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(5, 8, 22, 0.92);
+    border: 1px solid rgba(233, 198, 111, 0.55);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+  }
+
+  #audio.is-open .audio-panel {
+    display: flex;
+  }
+
+  #audio label {
+    justify-content: space-between;
+  }
+
+  #audio input {
+    width: 108px;
+  }
+
+  .stage {
+    padding: 54px 12px 78px;
+  }
+
+  .xmas-layout,
+  .santa-layout,
+  .mem-body {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tree-wrap {
+    width: min(230px, 58vw);
+    max-height: 36vh;
+  }
+
+  .xmas-tree-img {
+    max-height: 36vh;
+  }
+
+  .santa-layout {
+    margin-top: 42px;
+  }
+
+  .santa-figure {
+    width: min(200px, 50vw);
+  }
+
+  .santa-img {
+    max-height: 28vh;
+  }
+
+  .gift-img {
+    width: 82px;
+  }
+
+  .wreath-frame {
+    width: 148px;
+    height: 148px;
+  }
+
+  .cd-card {
+    min-width: 140px;
+    padding: 6px 10px;
+  }
+
+  .blessing-card {
+    min-height: 46px;
+    padding: 8px 12px;
+  }
+
+  .dock {
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 14px);
+  }
+
+  .dock button {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
 }
 
 /* ==========================================================================
@@ -704,8 +1498,26 @@ button {
   .name::before,
   .name-prefix,
   .name-char,
-  .name-comma {
+  .name-comma,
+  .festive-lights,
+  .hang-ornament,
+  .tree-aura,
+  .tree-bulb,
+  .sleigh-img,
+  .santa-figure,
+  .gift-img {
     animation: none !important;
+  }
+
+  .sleigh-sky {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sleigh-img {
+    position: static;
+    transform: none !important;
+    opacity: 0.9 !important;
   }
 
   .hny-title::after {

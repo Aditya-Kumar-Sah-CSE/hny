@@ -1,0 +1,21 @@
+Image Assets License & Source Notes
+====================================
+
+All decorative Christmas images are real transparent PNG cutouts sourced from
+PNGimg (https://pngimg.com/) and resized for fast mobile loading.
+
+Files in assets/images/:
+- xmas-tree.png    <- https://pngimg.com/uploads/christmas_tree/christmas_tree_PNG145.png
+- santa.png        <- https://pngimg.com/uploads/santa_claus/santa_claus_PNG9961.png
+- santa-sleigh.png <- https://pngimg.com/uploads/santa_sleigh/santa_sleigh_PNG30.png
+- gift-box.png     <- https://pngimg.com/uploads/gift/small/gift_PNG100440.png
+- wreath.png       <- https://pngimg.com/uploads/christmas_wreath/christmas_wreath_PNG93.png
+- garland.png      <- https://pngimg.com/uploads/christmas_garland/christmas_garland_PNG68.png
+- fairy-lights.png <- https://pngimg.com/uploads/lights_garland/lights_garland_PNG69.png
+- ornament.png     <- https://pngimg.com/uploads/christmas_ball/small/christmas_ball_PNG400.png
+
+License:
+- PNGimg distributes images under Creative Commons Attribution-NonCommercial 4.0
+  (CC BY-NC 4.0) — free for personal and non-commercial greeting projects.
+  Attribution: PNGimg.com.
+- Verify current terms at https://pngimg.com/license before commercial use.

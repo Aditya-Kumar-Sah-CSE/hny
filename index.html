@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy New Year 2027</title>
+<title>Happy New Year 2027 &amp; Merry Christmas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M16 4l2.9 9.1L28 16l-9.1 2.9L16 28l-2.9-9.1L4 16l9.1-2.9z' fill='%23f5d075'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -13,15 +13,30 @@
 <canvas id="gl" aria-label="Fireworks, balloons and confetti. Tap the sky to launch a firework."></canvas>
 <div id="dim" aria-hidden="true"></div>
 
+<!-- Existing Intro Screen (design preserved; subtle optional photo button added) -->
 <form class="stage" id="intro">
  <p>A NEW CHAPTER BEGINS</p>
  <h1 class="gold">Ready for a little magic?</h1>
  <p>Let's make your New Year unforgettable.</p>
  <input id="who" required maxlength="30" placeholder="Enter your name" aria-label="Your name" autocomplete="given-name">
+ <div class="photo-pick-row">
+  <button class="photo-chip" id="introPhotoBtn" type="button">📷 Add Your Photo (optional)</button>
+  <span class="photo-mini-wrap off" id="introPhotoPreview">
+   <img id="introPhotoImg" alt="Your uploaded photo preview">
+   <button class="photo-clear" id="introPhotoClear" type="button" aria-label="Remove photo">&times;</button>
+  </span>
+ </div>
  <button class="main" type="submit">Make My 2027 Magical ✨</button>
 </form>
 
-<main class="stage off" id="greet">
+<!-- Hidden shared file input for client-side photo personalization -->
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<!-- Screen 1: Main New Year 2027 Greeting (existing design preserved) -->
+<main class="stage off" id="greet" data-screen="greet">
+ <div class="greet-photo-badge off" id="greetPhotoBadge" title="Tap to change photo">
+  <img id="greetPhotoImg" alt="Personalized greeting photo">
+ </div>
  <h1 class="hny-title" id="hnyTitle" aria-label="HAPPY NEW YEAR">HAPPY NEW YEAR</h1>
  <div class="year gold" id="year2027" role="button" tabindex="0" aria-label="2027. Click for a golden firework burst." title="Tap 2027 for a golden burst">2027</div>
  <div class="name" id="dear" aria-live="polite"></div>
@@ -33,16 +48,156 @@
  </div>
 </main>
 
+<!-- Screen 2: Christmas Tree Magic (real fetched tree, garland, lights & ornament) -->
+<section class="stage xmas-stage off" id="xmas" data-screen="xmas" aria-label="Merry Christmas tree celebration">
+ <div class="festive-top" aria-hidden="true">
+  <img class="festive-garland" src="assets/images/garland.png" alt="">
+  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="">
+ </div>
+ <img class="hang-ornament hang-left" src="assets/images/ornament.png" alt="" aria-hidden="true">
+ <img class="hang-ornament hang-right" src="assets/images/ornament.png" alt="" aria-hidden="true">
+
+ <div class="xmas-layout">
+  <button class="tree-wrap" id="xmasTreeBtn" type="button" aria-label="Tap the Christmas tree to twinkle lights and sparkle">
+   <span class="tree-aura" aria-hidden="true"></span>
+   <img class="xmas-tree-img" src="assets/images/xmas-tree.png" alt="Decorated real Christmas tree with warm lights and gifts">
+   <span class="tree-bulbs" id="treeBulbs" aria-hidden="true"></span>
+  </button>
+
+  <div class="xmas-copy">
+   <p class="eyebrow">SEASON OF JOY &amp; WARMTH</p>
+   <h2 class="gold xmas-title" id="xmasTitle">Merry Christmas</h2>
+   <p class="xmas-name" id="xmasName"></p>
+   <p class="xmas-wish" id="xmasWish" role="button" tabindex="0" aria-live="polite" title="Tap for another Christmas wish"></p>
+   <div class="row">
+    <button class="main" id="treeSparkBtn" type="button">Light Up Tree ✨</button>
+    <button id="goSantaBtn" type="button">Visit Santa 🎅</button>
+   </div>
+   <p class="tap-hint">Tap the tree to change its glow &amp; sparkle</p>
+  </div>
+ </div>
+</section>
+
+<!-- Screen 3: Santa's Midnight Visit (real Santa, golden reindeer sleigh & gift box) -->
+<section class="stage santa-stage off" id="santa" data-screen="santa" aria-label="Santa Claus midnight surprise">
+ <div class="festive-top" aria-hidden="true">
+  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="">
+ </div>
+ <div class="sleigh-sky" aria-hidden="true">
+  <img class="sleigh-img" src="assets/images/santa-sleigh.png" alt="">
+ </div>
+
+ <div class="santa-layout">
+  <div class="santa-figure">
+   <img class="santa-img" src="assets/images/santa.png" alt="Santa Claus holding a red and gold gift sack">
+   <div class="santa-photo-orb off" id="santaPhotoOrb" title="Your festive memory">
+    <img id="santaPhotoImg" alt="Your uploaded photo">
+   </div>
+  </div>
+
+  <div class="santa-copy">
+   <p class="eyebrow">HO HO HO &bull; MIDNIGHT EXPRESS</p>
+   <h2 class="gold santa-title">Santa's Surprise</h2>
+   <button class="gift-trigger" id="giftBtn" type="button" aria-label="Tap to open Santa's gift box">
+    <img class="gift-img" src="assets/images/gift-box.png" alt="Festive red Christmas gift box">
+    <span class="gift-cta" id="giftCta">Tap to open your gift</span>
+   </button>
+   <p class="gift-reveal" id="giftReveal" aria-live="polite"></p>
+   <div class="row">
+    <button class="main" id="giftBurstBtn" type="button">Another Gift 🎁</button>
+    <button id="goWishesBtn" type="button">2027 Wishes &amp; Photo</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Screen 4: Live Countdown, Golden Wreath Photo Frame & Tap Blessing Cards -->
+<section class="stage memories-stage off" id="memories" data-screen="memories" aria-label="Countdown, photo keepsake and 2027 wishes">
+ <p class="eyebrow">COUNTDOWN &amp; KEEPSAKE</p>
+ <h2 class="gold mem-title" id="memTitle">Celebrating With You</h2>
+
+ <div class="countdown-grid">
+  <div class="cd-card">
+   <div class="cd-label">CHRISTMAS 2026</div>
+   <div class="cd-time" id="cdXmas">--d --h --m --s</div>
+  </div>
+  <div class="cd-card">
+   <div class="cd-label">NEW YEAR 2027</div>
+   <div class="cd-time" id="cdNy">--d --h --m --s</div>
+  </div>
+ </div>
+
+ <div class="mem-body">
+  <div class="wreath-card">
+   <div class="wreath-frame" id="wreathFrame" role="button" tabindex="0" aria-label="Add or change your photo inside the golden Christmas wreath">
+    <div class="wreath-photo-slot">
+     <img class="off" id="wreathPhotoImg" alt="Your personalized keepsake photo">
+     <div class="wreath-placeholder" id="wreathPlaceholder">
+      <span>📷</span>
+      <small>Tap to add<br>your photo</small>
+     </div>
+    </div>
+    <img class="wreath-overlay" src="assets/images/wreath.png" alt="" aria-hidden="true">
+   </div>
+   <div class="photo-actions">
+    <button class="photo-chip" id="memPhotoBtn" type="button">Add Photo</button>
+    <button class="photo-chip off" id="memPhotoRemove" type="button">Remove</button>
+   </div>
+  </div>
+
+  <div class="blessings-panel">
+   <p class="blessings-heading">Tap an envelope for a 2027 blessing</p>
+   <div class="blessings-grid" id="blessingsGrid">
+    <button class="blessing-card" type="button" data-theme="love">
+     <span class="blessing-front"><strong>Love &amp; Peace</strong><small>Tap to reveal</small></span>
+     <span class="blessing-back"></span>
+    </button>
+    <button class="blessing-card" type="button" data-theme="success">
+     <span class="blessing-front"><strong>Success &amp; Growth</strong><small>Tap to reveal</small></span>
+     <span class="blessing-back"></span>
+    </button>
+    <button class="blessing-card" type="button" data-theme="joy">
+     <span class="blessing-front"><strong>Joy &amp; Adventure</strong><small>Tap to reveal</small></span>
+     <span class="blessing-back"></span>
+    </button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Extended Special Sky Firework Reveal ("MAKE 2027 UNFORGETTABLE") -->
 <div class="surprise off" id="surprise" role="dialog" aria-modal="false" aria-live="polite" aria-label="Special New Year message">
  <div class="surprise-eyebrow">MAKE 2027</div>
  <div class="surprise-main gold">UNFORGETTABLE</div>
  <div class="surprise-name gold" id="surpriseName"></div>
+ <div class="surprise-hint" id="surpriseHint">Tap anywhere to return</div>
 </div>
 
+<!-- FOREGROUND Canvas: glossy floating balloons, crackers, sparks, snow & tap bursts -->
+<canvas id="fx-front" aria-hidden="true"></canvas>
+
+<!-- Compact Celebration Screen Dock (shown after intro) -->
+<nav class="dock off" id="dock" aria-label="Celebration screens">
+ <button type="button" data-go="greet" class="active">✨ 2027</button>
+ <button type="button" data-go="xmas">🎄 Xmas</button>
+ <button type="button" data-go="santa">🎅 Santa</button>
+ <button type="button" data-go="memories">🎁 Wishes</button>
+</nav>
+
+<!-- Audio Controls with Multiple Tracks (New Year, Indian Celebration, Christmas) -->
 <div id="audio" aria-label="Audio controls">
  <button id="mute" type="button" aria-pressed="true">Play Sound</button>
- <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".35" aria-label="Music volume"></label>
- <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".5" aria-label="Sound effects volume"></label>
+ <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="audioPanel" aria-label="Music tracks and volume settings">♫ Music</button>
+ <div id="audioPanel" class="audio-panel">
+  <select id="track" aria-label="Select background music track">
+   <option value="newyear">🎉 New Year Party</option>
+   <option value="indian">🇮🇳 Indian Celebration</option>
+   <option value="xmasDance">🎅 Santa Dance</option>
+   <option value="santaMagic">🎄 Christmas Magic</option>
+  </select>
+  <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".35" aria-label="Music volume"></label>
+  <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".5" aria-label="Sound effects volume"></label>
+ </div>
 </div>
 
 <div id="note" aria-live="polite"></div>

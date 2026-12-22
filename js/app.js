@@ -2,7 +2,7 @@
   'use strict';
 
   /* ==========================================================================
-     Utilities & configuration
+     Utilities & Configuration
      ========================================================================== */
 
   const $ = (id) => document.getElementById(id);
@@ -27,11 +27,45 @@
     'May 2027 reward your patience with brighter horizons.'
   ];
 
-  // Audio paths — keep existing Web Audio firework/cracker thud intact without
-  // requesting missing optional SFX files (avoids 404 console errors).
-  // Flip the flags below if you later drop custom MP3s into assets/audio/.
+  const XMAS_WISHES = [
+    'May twinkling lights fill your home with peace, warmth, and laughter.',
+    'Wishing you cozy nights, sweet memories, and magic under the tree.',
+    'May every wish beneath the Christmas star come true for you.',
+    'Sending you warm hugs, festive cheer, and endless joy this Christmas.',
+    'May the spirit of Christmas brighten every corner of your coming year.'
+  ];
+
+  const SANTA_GIFTS = [
+    '🎁 Santa gifted you: Endless happiness & surprise good news all year long!',
+    '✨ Santa gifted you: Courage to chase every dream and win big in 2027!',
+    '🌟 Santa gifted you: Good health, warm friendships & peaceful mornings!',
+    '🎶 Santa gifted you: A year full of laughter, celebrations & unforgettable trips!',
+    '💛 Santa gifted you: Love that stays, luck that shines & dreams turning real!'
+  ];
+
+  const BLESSINGS = {
+    love: 'May love surround you, calm your heart, and fill your home with warmth.',
+    success: 'May every effort blossom into proud milestones and bold new chapters in 2027.',
+    joy: 'May spontaneous laughter, starry nights, and happy surprises follow you everywhere.'
+  };
+
+  // Verified local Mixkit tracks — zero overlapping playback, smooth crossfades
+  const TRACKS = {
+    newyear: 'assets/audio/music.mp3',
+    indian: 'assets/audio/india.mp3',
+    xmasDance: 'assets/audio/xmas-dance.mp3',
+    santaMagic: 'assets/audio/santa-magic.mp3'
+  };
+
+  const SCREEN_ORDER = ['greet', 'xmas', 'santa', 'memories'];
+  const SCREEN_DEFAULT_TRACK = {
+    greet: 'newyear',
+    xmas: 'santaMagic',
+    santa: 'xmasDance',
+    memories: 'indian'
+  };
+
   const AUDIO_CONFIG = {
-    musicUrl: 'assets/audio/music.mp3',
     useCustomFireworkFile: false,
     fireworkUrl: 'assets/audio/firework.mp3',
     useCustomCheerFile: false,
@@ -49,17 +83,25 @@
   let rawName = '';
   let displayName = '';
   let party = false;
+  let activeScreen = 'intro';
   let mx = 0;
   let my = 0;
   let timers = [];
   let surpriseTimers = [];
   let surpriseActive = false;
   let currentWish = DEFAULT_WISH;
+  let currentXmasWish = XMAS_WISHES[0];
   let wishSwapTimer = null;
   let lastTrailAt = 0;
   let lastShake = 0;
+  let lastTapAt = 0;
   let motionBound = false;
   let greetingReady = false;
+  let photoUrl = '';
+  let treeGlowIdx = 0;
+  let giftIdx = 0;
+  let manualTrackLock = false;
+  let countdownTimer = 0;
 
   const later = (fn, ms, bucket = timers) => {
     const id = setTimeout(() => {
@@ -76,7 +118,26 @@
     bucket.length = 0;
   };
 
-  /* Auto-capitalize names cleanly: "aditya" -> "Aditya", "mary-jane" -> "Mary-Jane" */
+  const buzz = (ms = 16) => {
+    if (calm || !navigator.vibrate) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    try {
+      navigator.vibrate(ms);
+    } catch {}
+  };
+
+  let noteTimer = 0;
+  const showNote = (text, ms = 4200) => {
+    if (noteTimer) clearTimeout(noteTimer);
+    $('note').textContent = text;
+    if (ms > 0 && text) {
+      noteTimer = setTimeout(() => {
+        if ($('note').textContent === text) $('note').textContent = '';
+        noteTimer = 0;
+      }, ms);
+    }
+  };
+
   function formatName(input) {
     const cleaned = input.trim().replace(/\s+/g, ' ');
     if (!cleaned) return '';
@@ -86,22 +147,18 @@
   }
 
   /* ==========================================================================
-     TASK 1 — Dual-channel audio engine
-     Channel A: Background festive music (HTMLAudioElement with smooth fading,
-                safe on both http:// and file://, single instance guard).
-     Channel B: Existing Web Audio firework/cracker thud + optional SFX files.
-     Music stays off until explicit user interaction.
+     Dual-Channel Audio Engine (4 Real Tracks + Preserved Cracker/Firework SFX)
      ========================================================================== */
 
   const audio = {
     ctx: null,
     sfxGain: null,
     musicEl: null,
+    currentTrack: 'newyear',
     musicBad: false,
     hasInteracted: false,
     musicStarted: false,
     musicStarting: false,
-    musicTarget: 0,
     musicGainScale: 1,
     fadeRaf: 0,
     userMuted: true,
@@ -112,9 +169,9 @@
   };
 
   function setupMusicElement() {
-    if (audio.musicEl || audio.musicBad) return audio.musicEl;
+    if (audio.musicEl) return audio.musicEl;
     const el = new Audio();
-    el.src = AUDIO_CONFIG.musicUrl;
+    el.src = TRACKS[audio.currentTrack] || TRACKS.newyear;
     el.loop = true;
     el.preload = 'metadata';
     el.volume = 0;
@@ -126,7 +183,7 @@
       cancelFade();
       updateMuteButton();
       if (!audio.userMuted) {
-        $('note').textContent = 'Background music file could not be loaded. Sound effects remain active.';
+        $('note').textContent = 'Selected music track could not be loaded. Sound effects remain active.';
       }
     });
     audio.musicEl = el;
@@ -185,7 +242,6 @@
     if (!el || audio.musicBad) return;
     cancelFade();
     const clampedTarget = clamp(target, 0, 1);
-    audio.musicTarget = clampedTarget;
 
     if (durationMs <= 0) {
       el.volume = clampedTarget;
@@ -198,7 +254,6 @@
 
     const step = (now) => {
       const p = clamp((now - startAt) / durationMs, 0, 1);
-      // Smooth ease-out curve for pleasant fade-in/out
       const eased = 1 - (1 - p) * (1 - p);
       el.volume = clamp(startVol + (clampedTarget - startVol) * eased, 0, 1);
       if (p < 1) {
@@ -215,6 +270,54 @@
     audio.musicGainScale = scale;
     if (!audio.musicStarted || audio.userMuted || !audio.musicEl || audio.musicEl.paused) return;
     fadeMusicTo(getDesiredMusicVolume(), fadeMs);
+  }
+
+  function switchTrack(key, { auto = false } = {}) {
+    if (!TRACKS[key]) return;
+    if (auto && manualTrackLock) return;
+    if (key === audio.currentTrack && audio.musicEl) {
+      $('track').value = key;
+      return;
+    }
+    audio.currentTrack = key;
+    audio.musicBad = false;
+    $('track').value = key;
+    if (!auto) manualTrackLock = true;
+
+    const el = setupMusicElement();
+    const wasPlaying = !audio.userMuted && audio.hasInteracted;
+    const loadNext = () => {
+      el.src = TRACKS[key];
+      el.currentTime = 0;
+      el.load();
+      if (wasPlaying) {
+        el.muted = false;
+        audio.musicStarting = true;
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            audio.musicStarting = false;
+            audio.musicStarted = true;
+            updateMuteButton();
+            if (audio.userMuted) {
+              el.muted = true;
+              el.volume = 0;
+            } else {
+              fadeMusicTo(getDesiredMusicVolume(), 1100);
+            }
+          }).catch(() => {
+            audio.musicStarting = false;
+            updateMuteButton();
+          });
+        }
+      }
+    };
+
+    if (wasPlaying && !el.paused) {
+      fadeMusicTo(0, 260, loadNext);
+    } else {
+      loadNext();
+    }
   }
 
   function updateMuteButton() {
@@ -314,7 +417,6 @@
     if (kind === 'boom') thud(v);
   }
 
-  /* Preserved existing firework / cracker Web Audio synthesis */
   function thud(v) {
     const ac = audio.ctx;
     if (!ac) return;
@@ -335,7 +437,7 @@
   }
 
   /* ==========================================================================
-     Painted night sky: nebula, stars, city skyline (unchanged design)
+     Painted Night Sky (unchanged visual identity)
      ========================================================================== */
 
   function paintSky() {
@@ -389,8 +491,7 @@
   }
 
   /* ==========================================================================
-     WebGL scene: balloons, 2027 foil numbers, confetti, stars, fireworks
-     (unchanged visual identity)
+     Background WebGL Scene (unchanged balloons, confetti, stars & fireworks)
      ========================================================================== */
 
   const MAX = small ? 3500 : 9000;
@@ -448,7 +549,6 @@
     stars = new T.Points(sg, new T.PointsMaterial({ map, size: 0.22, transparent: true, depthWrite: false }));
     scene.add(stars);
 
-    // Studio reflections for foil balloons
     const env = document.createElement('canvas');
     env.width = 512;
     env.height = 256;
@@ -514,7 +614,6 @@
       addBalloon(g, (i % 2 ? 1 : -1) * R(0.55, 1), R(-9, 9));
     }
 
-    // Foil number balloons
     const shapes = {
       2: [
         [-0.4, 0.5],
@@ -565,11 +664,255 @@
     scene.add(conf);
   }
 
+  /* ==========================================================================
+     FOREGROUND CANVAS (#fx-front): Flying Balloons, Crackers, Sparks & Snow
+     Flies IN FRONT of text/stages with careful opacity & edge bias so text stays clear.
+     ========================================================================== */
+
+  const fg = {
+    cv: null,
+    g: null,
+    dpr: 1,
+    balloons: [],
+    sparks: [],
+    snow: [],
+    lastAt: 0
+  };
+
+  function makeFgBalloon(randomY = false) {
+    // 84% glide along sides/edges, 16% drift softly across the front for clear readability
+    const edgeMode = Math.random() < 0.84;
+    const x = edgeMode
+      ? Math.random() < 0.5
+        ? R(0.03, 0.22) * W
+        : R(0.78, 0.97) * W
+      : R(0.22, 0.78) * W;
+    const kind = pick(['gold', 'gold', 'glass', 'champagne', 'crimson']);
+    const r = small ? R(13, 21) : R(18, 32);
+    return {
+      x,
+      y: randomY ? R(H * 0.1, H * 1.15) : H + r * 2.2 + R(10, 120),
+      r,
+      vy: R(22, 54) * (party ? 1.35 : 0.9),
+      phase: R(0, Math.PI * 2),
+      sway: R(8, 22),
+      kind,
+      alpha: kind === 'glass' ? R(0.36, 0.58) : edgeMode ? R(0.64, 0.86) : R(0.24, 0.4)
+    };
+  }
+
+  function initForeground() {
+    fg.cv = $('fx-front');
+    fg.g = fg.cv.getContext('2d');
+    const bCount = small ? 6 : 10;
+    fg.balloons = Array.from({ length: bCount }, () => makeFgBalloon(true));
+    const sCount = small ? 36 : 70;
+    fg.snow = Array.from({ length: sCount }, () => ({
+      x: R(0, W),
+      y: R(0, H),
+      r: R(1.1, 3.2),
+      vy: R(24, 64),
+      vx: R(-12, 16),
+      phase: R(0, 6.28),
+      alpha: R(0.3, 0.85)
+    }));
+  }
+
+  function resizeForeground() {
+    if (!fg.cv) return;
+    fg.dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
+    fg.cv.width = Math.floor(W * fg.dpr);
+    fg.cv.height = Math.floor(H * fg.dpr);
+    fg.g.setTransform(fg.dpr, 0, 0, fg.dpr, 0, 0);
+  }
+
+  function fgCrackerBurst(cx, cy, count = 26, palette = ['#ffe8a3', '#ffc857', '#fff8dc', '#ff6e7f', '#72d6ff']) {
+    if (calm || !fg.g) return;
+    const cap = small ? 180 : 320;
+    if (fg.sparks.length > cap) fg.sparks.splice(0, fg.sparks.length - cap);
+    for (let i = 0; i < count; i++) {
+      const a = R(0, Math.PI * 2);
+      const sp = R(55, small ? 210 : 280);
+      const shape = Math.random() < 0.25 ? 'conf' : Math.random() < 0.28 ? 'star' : 'dot';
+      fg.sparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - R(20, 90),
+        life: R(0.55, 1.35),
+        max: 1.35,
+        size: shape === 'conf' ? R(4, 7) : R(1.8, 3.8),
+        color: pick(palette),
+        rot: R(0, 6.28),
+        vrot: R(-8, 8),
+        shape
+      });
+    }
+  }
+
+  function drawFgBalloon(g, b, t) {
+    const sx = b.x + Math.sin(t * 0.9 + b.phase) * b.sway;
+    const sy = b.y;
+    const rx = b.r;
+    const ry = b.r * 1.24;
+
+    g.save();
+    g.globalAlpha = b.alpha;
+    g.translate(sx, sy);
+    g.rotate(Math.sin(t * 0.7 + b.phase) * 0.08);
+
+    // Delicate swaying string
+    g.strokeStyle = 'rgba(235, 210, 152, 0.45)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, ry + 2);
+    g.bezierCurveTo(Math.sin(t * 1.6 + b.phase) * 8, ry + 26, -Math.sin(t * 1.2 + b.phase) * 10, ry + 52, 4, ry + 84);
+    g.stroke();
+
+    // Realistic metallic/translucent gradient
+    const grad = g.createRadialGradient(-rx * 0.32, -ry * 0.34, rx * 0.1, 0, 0, ry * 1.05);
+    if (b.kind === 'gold') {
+      grad.addColorStop(0, '#fff7d4');
+      grad.addColorStop(0.28, '#f5c75a');
+      grad.addColorStop(0.7, '#a8701d');
+      grad.addColorStop(1, '#4a2d06');
+    } else if (b.kind === 'champagne') {
+      grad.addColorStop(0, '#fffdf4');
+      grad.addColorStop(0.32, '#f0d9ad');
+      grad.addColorStop(0.75, '#a88959');
+      grad.addColorStop(1, '#463520');
+    } else if (b.kind === 'crimson') {
+      grad.addColorStop(0, '#ffd4d8');
+      grad.addColorStop(0.3, '#e04a5a');
+      grad.addColorStop(0.75, '#861828');
+      grad.addColorStop(1, '#360711');
+    } else {
+      grad.addColorStop(0, 'rgba(255,255,255,0.75)');
+      grad.addColorStop(0.4, 'rgba(195,220,255,0.32)');
+      grad.addColorStop(0.85, 'rgba(120,150,210,0.18)');
+      grad.addColorStop(1, 'rgba(40,60,110,0.42)');
+    }
+
+    g.fillStyle = grad;
+    g.beginPath();
+    g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Knot
+    g.beginPath();
+    g.moveTo(-4, ry + 5);
+    g.lineTo(4, ry + 5);
+    g.lineTo(0, ry - 1);
+    g.closePath();
+    g.fill();
+
+    // Specular highlight
+    g.fillStyle = 'rgba(255, 255, 255, 0.58)';
+    g.beginPath();
+    g.ellipse(-rx * 0.34, -ry * 0.34, rx * 0.2, ry * 0.32, 0.45, 0, Math.PI * 2);
+    g.fill();
+
+    g.restore();
+  }
+
+  function renderForeground(ms) {
+    const g = fg.g;
+    if (!g) return;
+    const dt = Math.min(0.05, fg.lastAt ? (ms - fg.lastAt) / 1000 : 0.016);
+    fg.lastAt = ms;
+    const t = ms / 1000;
+
+    g.clearRect(0, 0, W, H);
+    if (calm) return;
+
+    // 1. Foreground floating balloons (fly on all celebration screens, skip cluttered intro slightly fewer)
+    const showMax = activeScreen === 'intro' ? Math.min(4, fg.balloons.length) : fg.balloons.length;
+    for (let i = 0; i < showMax; i++) {
+      const b = fg.balloons[i];
+      b.y -= b.vy * dt;
+      if (b.y < -b.r * 3.5) {
+        fg.balloons[i] = makeFgBalloon(false);
+      }
+      drawFgBalloon(g, fg.balloons[i], t);
+    }
+
+    // 2. Soft foreground snowfall on Christmas Tree & Santa screens
+    if (activeScreen === 'xmas' || activeScreen === 'santa') {
+      g.fillStyle = '#fff9eb';
+      for (let i = 0; i < fg.snow.length; i++) {
+        const s = fg.snow[i];
+        s.y += s.vy * dt;
+        s.x += (s.vx + Math.sin(t * 1.4 + s.phase) * 16) * dt;
+        if (s.y > H + 8) {
+          s.y = -8;
+          s.x = R(0, W);
+        }
+        if (s.x < -8) s.x = W + 8;
+        if (s.x > W + 8) s.x = -8;
+        g.globalAlpha = s.alpha;
+        g.beginPath();
+        g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+
+    // 3. Foreground crackers, sparks, stars & confetti
+    if (fg.sparks.length) {
+      const alive = [];
+      for (let i = 0; i < fg.sparks.length; i++) {
+        const p = fg.sparks[i];
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.965;
+        p.vy = p.vy * 0.965 + 210 * dt;
+        p.rot += p.vrot * dt;
+        const a = clamp(p.life / 0.55, 0, 1);
+
+        g.save();
+        g.globalAlpha = a;
+        g.translate(p.x, p.y);
+        g.fillStyle = p.color;
+
+        if (p.shape === 'conf') {
+          g.rotate(p.rot);
+          g.fillRect(-p.size * 0.7, -p.size * 0.38, p.size * 1.4, p.size * 0.76);
+        } else if (p.shape === 'star') {
+          g.rotate(p.rot);
+          const s = p.size * 1.4;
+          g.beginPath();
+          g.moveTo(0, -s);
+          g.lineTo(s * 0.28, -s * 0.28);
+          g.lineTo(s, 0);
+          g.lineTo(s * 0.28, s * 0.28);
+          g.lineTo(0, s);
+          g.lineTo(-s * 0.28, s * 0.28);
+          g.lineTo(-s, 0);
+          g.lineTo(-s * 0.28, -s * 0.28);
+          g.closePath();
+          g.fill();
+        } else {
+          g.shadowColor = p.color;
+          g.shadowBlur = 10;
+          g.beginPath();
+          g.arc(0, 0, p.size, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
+        alive.push(p);
+      }
+      fg.sparks = alive;
+    }
+  }
+
   function fit() {
     W = innerWidth;
     H = innerHeight;
     HW = (HH * W) / H;
     paintSky();
+    resizeForeground();
     if (ren) {
       ren.setSize(W, H, false);
       cam.aspect = W / H;
@@ -577,18 +920,28 @@
     }
   }
 
-  /* Coordinate helper: viewport px -> WebGL z=0 plane */
   function clientToWorld(clientX, clientY) {
     const camZ = cam ? cam.position.z : 14;
     const hhAtZero = Math.tan(((45 * Math.PI) / 180) / 2) * camZ;
     const hwAtZero = (hhAtZero * W) / H;
-    const nx = (clientX / W) * 2 - 1;
-    const ny = 1 - (clientY / H) * 2;
-    return { x: nx * hwAtZero, y: ny * hhAtZero };
+    return {
+      x: ((clientX / W) * 2 - 1) * hwAtZero,
+      y: (1 - (clientY / H) * 2) * hhAtZero
+    };
+  }
+
+  function worldToClient(wx, wy) {
+    const camZ = cam ? cam.position.z : 14;
+    const hhAtZero = Math.tan(((45 * Math.PI) / 180) / 2) * camZ;
+    const hwAtZero = (hhAtZero * W) / H;
+    return {
+      x: ((wx / hwAtZero) + 1) * 0.5 * W,
+      y: (1 - wy / hhAtZero) * 0.5 * H
+    };
   }
 
   /* ==========================================================================
-     Fireworks & golden particle emitters
+     Fireworks & Golden Particle Emitters (BG WebGL + FG Cracker Mirror)
      ========================================================================== */
 
   function spark(x, y, z, vx, vy, vz, c, life, o = {}) {
@@ -598,6 +951,13 @@
 
   function explode(x, y, type = pick(['chrys', 'peony', 'willow', 'ring', 'glitter', 'multi']), gainMul = 1) {
     playSfx('boom', gainMul);
+    // Occasional foreground cracker shimmer echoing background bursts
+    if (!calm && Math.random() < 0.58) {
+      const pt = worldToClient(x, y);
+      if (pt.x > 0 && pt.x < W && pt.y > 0 && pt.y < H) {
+        fgCrackerBurst(pt.x, pt.y, small ? 14 : 22, ['#ffe9a8', '#ffca5f', '#fff8df', '#ff8aa0', '#8cd9ff']);
+      }
+    }
     if (!ren) return;
     const hue = type === 'willow' || type === 'glitter' ? 0.11 : Math.random();
     const n = small ? 110 : 260;
@@ -701,6 +1061,7 @@
 
   function tick(ms) {
     requestAnimationFrame(tick);
+    renderForeground(ms);
     if (!ren) return;
     const t = ms / 1000;
 
@@ -806,7 +1167,7 @@
   }
 
   /* ==========================================================================
-     TASK 2 — Alive typography builders & interactions
+     Typography Builders & New Screen Builders
      ========================================================================== */
 
   function buildHeadingSpans() {
@@ -854,7 +1215,6 @@
     const dear = $('dear');
     dear.textContent = '';
     dear.setAttribute('aria-label', `Dear ${formatted},`);
-
     const frag = document.createDocumentFragment();
 
     const prefix = document.createElement('span');
@@ -864,7 +1224,6 @@
     frag.appendChild(prefix);
 
     const chars = [...formatted];
-    // Cap total letter-by-letter stagger so long names feel crisp, never slow
     const stepMs = chars.length > 0 ? Math.min(48, Math.max(22, Math.floor(620 / chars.length))) : 40;
     dear.style.setProperty('--nstep', `${stepMs}ms`);
 
@@ -885,7 +1244,163 @@
     frag.appendChild(comma);
 
     dear.appendChild(frag);
+
+    // Mirror personalized name onto Christmas & Memories screens
+    $('xmasName').textContent = `for ${formatted}`;
+    $('memTitle').textContent = `Celebrating 2027, ${formatted}`;
   }
+
+  function buildTreeBulbs() {
+    const wrap = $('treeBulbs');
+    wrap.textContent = '';
+    const coords = [
+      [50, 14, '#fff2a6'],
+      [44, 24, '#ff6b6b'],
+      [56, 26, '#ffe078'],
+      [39, 36, '#7dffb2'],
+      [52, 39, '#ffd77a'],
+      [63, 41, '#ff7b89'],
+      [34, 49, '#ffd166'],
+      [48, 52, '#88d4ff'],
+      [62, 54, '#ffe89a'],
+      [70, 57, '#ff6e7f'],
+      [30, 62, '#ff8aa0'],
+      [44, 65, '#ffe694'],
+      [58, 67, '#7dffb2'],
+      [73, 69, '#ffd166'],
+      [28, 74, '#ffe078'],
+      [46, 76, '#ff6b6b'],
+      [64, 77, '#88d4ff']
+    ];
+    coords.forEach(([x, y, color], i) => {
+      const b = document.createElement('span');
+      b.className = 'tree-bulb';
+      b.style.left = `${x}%`;
+      b.style.top = `${y}%`;
+      b.style.color = color;
+      b.style.background = color;
+      b.style.animationDelay = `${(i * 0.27).toFixed(2)}s`;
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ==========================================================================
+     Client-Side Photo Upload (Auto-resized in memory, zero server upload)
+     ========================================================================== */
+
+  function applyPhoto(dataUrl) {
+    photoUrl = dataUrl;
+    const has = Boolean(dataUrl);
+
+    ['introPhotoImg', 'greetPhotoImg', 'santaPhotoImg', 'wreathPhotoImg'].forEach((id) => {
+      const img = $(id);
+      if (has) img.src = dataUrl;
+      else img.removeAttribute('src');
+    });
+
+    $('introPhotoPreview').classList.toggle('off', !has);
+    $('introPhotoBtn').textContent = has ? '📷 Change Photo' : '📷 Add Your Photo (optional)';
+    $('greetPhotoBadge').classList.toggle('off', !has);
+    $('santaPhotoOrb').classList.toggle('off', !has);
+    $('wreathPhotoImg').classList.toggle('off', !has);
+    $('wreathPlaceholder').classList.toggle('off', has);
+    $('memPhotoBtn').textContent = has ? 'Change Photo' : 'Add Photo';
+    $('memPhotoRemove').classList.toggle('off', !has);
+  }
+
+  function handlePhotoFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      $('note').textContent = 'Please select an image file (JPG, PNG, or WebP).';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 640;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        const g = cv.getContext('2d');
+        g.drawImage(img, 0, 0, cv.width, cv.height);
+        applyPhoto(cv.toDataURL('image/jpeg', 0.86));
+        showNote('Photo added! View it in the golden wreath on Wishes.');
+        fgCrackerBurst(W * 0.5, H * 0.45, 28);
+        buzz(20);
+      };
+      img.onerror = () => {
+        showNote('Could not load that image. Please try another photo.');
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ==========================================================================
+     Screen Navigation (2027 · Xmas Tree · Santa · Wishes & Countdown)
+     ========================================================================== */
+
+  function showScreen(name) {
+    if (!SCREEN_ORDER.includes(name)) return;
+    endSurprise();
+    activeScreen = name;
+
+    SCREEN_ORDER.forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.toggle('off', id !== name);
+    });
+
+    if (name === 'greet') {
+      $('greet').classList.add('is-revealed');
+      greetingReady = true;
+    }
+
+    // Highlight active bottom dock tab
+    document.querySelectorAll('#dock button').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.go === name);
+    });
+
+    // Gently switch music theme if the user hasn't manually picked a track
+    if (!manualTrackLock && SCREEN_DEFAULT_TRACK[name]) {
+      switchTrack(SCREEN_DEFAULT_TRACK[name], { auto: true });
+    }
+
+    // Soft celebratory foreground burst when switching screens
+    fgCrackerBurst(
+      W * 0.5,
+      H * 0.35,
+      name === 'greet' ? 24 : 20,
+      name === 'xmas' || name === 'santa'
+        ? ['#fff4cc', '#ff6e7f', '#ffd166', '#8ef0b0', '#ffffff']
+        : ['#ffe8a3', '#ffc857', '#fff8dc', '#ff6e7f', '#72d6ff']
+    );
+    buzz(14);
+  }
+
+  /* ==========================================================================
+     Live Countdowns (Christmas 2026 & New Year 2027)
+     ========================================================================== */
+
+  function formatCountdown(targetMs) {
+    const diff = targetMs - Date.now();
+    if (diff <= 0) return 'Happening Now! 🎉';
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+  }
+
+  function updateCountdowns() {
+    $('cdXmas').textContent = formatCountdown(new Date('2026-12-25T00:00:00').getTime());
+    $('cdNy').textContent = formatCountdown(new Date('2027-01-01T00:00:00').getTime());
+  }
+
+  /* ==========================================================================
+     Interactive Animations & Surprises
+     ========================================================================== */
 
   function triggerHeadingShimmer() {
     if (calm) return;
@@ -903,17 +1418,16 @@
     const w = clientToWorld(cx, cy);
 
     yearEl.classList.remove('glow-burst');
-    // Force reflow cleanly only on user click so replay triggers smoothly
     void yearEl.offsetWidth;
     yearEl.classList.add('glow-burst');
     later(() => yearEl.classList.remove('glow-burst'), 1350);
 
     goldenBurstAt(w.x, w.y, small ? 45 : 90, 0.11);
+    fgCrackerBurst(cx, cy, small ? 28 : 44);
     playSfx('boom', 0.65);
+    buzz(22);
 
-    // Launch a few elegant fireworks right behind 2027
-    const offsets = [-2.2, 0.1, 2.3];
-    offsets.forEach((dx, i) => {
+    [-2.2, 0.1, 2.3].forEach((dx, i) => {
       later(() => {
         const rx = clamp(w.x + dx + R(-0.35, 0.35), -HW * 0.85, HW * 0.85);
         const ry = clamp(w.y + R(0.6, 2.2), -0.5, HH * 0.78);
@@ -926,14 +1440,11 @@
     if (!greetingReady) return;
     const msgEl = $('msg');
     if (wishSwapTimer) clearTimeout(wishSwapTimer);
-
-    const choices = WISHES.filter((w) => w !== currentWish);
-    const next = pick(choices);
+    const next = pick(WISHES.filter((w) => w !== currentWish));
     currentWish = next;
 
     msgEl.classList.remove('is-settled');
     msgEl.classList.add('is-swapping');
-
     wishSwapTimer = setTimeout(() => {
       msgEl.textContent = next;
       msgEl.classList.remove('is-swapping');
@@ -942,18 +1453,67 @@
     }, calm ? 40 : 280);
   }
 
+  function cycleXmasWish() {
+    const el = $('xmasWish');
+    const next = pick(XMAS_WISHES.filter((w) => w !== currentXmasWish));
+    currentXmasWish = next;
+    el.classList.add('is-swapping');
+    later(() => {
+      el.textContent = next;
+      el.classList.remove('is-swapping');
+    }, 220);
+  }
+
+  function sparkleTree() {
+    const modes = ['gold', 'emerald', 'ruby'];
+    treeGlowIdx = (treeGlowIdx + 1) % modes.length;
+    $('xmas').dataset.glow = modes[treeGlowIdx];
+    const r = $('xmasTreeBtn').getBoundingClientRect();
+    fgCrackerBurst(r.left + r.width * 0.5, r.top + r.height * 0.38, small ? 28 : 44, [
+      '#fff4b8',
+      '#ffd166',
+      '#ff6b6b',
+      '#8ef0b0',
+      '#ffffff'
+    ]);
+    playSfx('boom', 0.45);
+    buzz(18);
+  }
+
+  function openSantaGift() {
+    const btn = $('giftBtn');
+    const r = btn.getBoundingClientRect();
+    btn.classList.remove('is-pop');
+    void btn.offsetWidth;
+    btn.classList.add('is-pop');
+
+    const msg = SANTA_GIFTS[giftIdx % SANTA_GIFTS.length];
+    giftIdx++;
+    $('giftReveal').textContent = displayName ? msg.replace('you:', `${displayName}:`) : msg;
+    $('giftCta').textContent = 'Tap again for another gift';
+
+    fgCrackerBurst(r.left + r.width / 2, r.top + r.height * 0.4, small ? 34 : 52, [
+      '#ffe8a3',
+      '#ff6e7f',
+      '#ffd166',
+      '#8ef0b0',
+      '#ffffff'
+    ]);
+    launch(0, 1.5, 'glitter', 0.55);
+    buzz(26);
+  }
+
   /* ==========================================================================
-     TASK 3 — Special "One More Surprise" sky text firework
-     Dims sky slightly, launches a golden firework, particle burst, reveals:
-       "MAKE 2027 UNFORGETTABLE" + personalized name underneath
-     Then smoothly returns to the existing celebration.
+     Extended Special Sky Firework Reveal ("MAKE 2027 UNFORGETTABLE")
+     Now stays on screen for ~11 seconds with gentle rolling golden fireworks.
      ========================================================================== */
 
   function endSurprise() {
     clearTimers(surpriseTimers);
     surpriseActive = false;
-    $('surprise').classList.remove('is-showing');
-    $('surprise').classList.add('off');
+    const overlay = $('surprise');
+    overlay.classList.remove('is-showing', 'show-hint');
+    overlay.classList.add('off');
     document.body.classList.remove('surprise-mode');
     if (party) setMusicMoodScale(AUDIO_CONFIG.greetingBoost, 1100);
   }
@@ -966,47 +1526,53 @@
 
     const overlay = $('surprise');
     $('surpriseName').textContent = displayName;
-    overlay.classList.remove('off');
+    overlay.classList.remove('off', 'show-hint');
     document.body.classList.add('surprise-mode');
 
-    // Swell music & play cheer subtly for emotional lift
     if (!audio.userMuted) {
       setMusicMoodScale(AUDIO_CONFIG.surpriseBoost, 900);
       playSfx('cheer', 0.75);
     }
+    buzz(28);
 
     const revealMessage = () => {
       if (!surpriseActive || revealed) return;
       revealed = true;
       goldenBurstAt(0, 1.2, small ? 65 : 130, 0.13);
+      fgCrackerBurst(W * 0.5, H * 0.42, small ? 38 : 64, ['#fff7d4', '#ffd166', '#ffbc42', '#ffffff']);
       overlay.classList.add('is-showing');
 
-      // Flanking celebratory golden rockets
-      for (let i = 0; i < 6; i++) {
+      // Rolling golden fireworks throughout the extended 12s showcase
+      for (let i = 0; i < 9; i++) {
         later(
           () => {
             if (!surpriseActive) return;
             const side = i % 2 === 0 ? -1 : 1;
-            launch(side * R(HW * 0.28, HW * 0.78), R(0.6, HH * 0.72), pick(['willow', 'glitter']), 0.45);
+            launch(side * R(HW * 0.25, HW * 0.8), R(0.4, HH * 0.74), pick(['willow', 'glitter', 'chrys']), 0.42);
+            if (i % 2 === 1) {
+              fgCrackerBurst(R(W * 0.18, W * 0.82), R(H * 0.22, H * 0.62), small ? 18 : 28);
+            }
           },
-          280 + i * 360,
+          400 + i * 1150,
           surpriseTimers
         );
       }
 
-      // Smoothly return to the existing celebration after savoring the message
-      later(endSurprise, calm ? 4200 : 4800, surpriseTimers);
+      // Show subtle dismiss hint after letting the reveal breathe
+      later(() => {
+        if (surpriseActive) overlay.classList.add('show-hint');
+      }, 2800, surpriseTimers);
+
+      // Extended duration: ~12 seconds before smoothly returning
+      later(endSurprise, calm ? 7500 : 12000, surpriseTimers);
     };
 
-    // Launch a hero golden firework at center sky, then burst into message
     launch(0, 1.35, 'willow', 0.85, revealMessage);
-
-    // Time-based reveal safeguard so slow devices never linger on a dimmed empty sky
     later(revealMessage, !ren || calm ? 150 : 950, surpriseTimers);
   }
 
   /* ==========================================================================
-     Device motion & event wiring (single registration, zero duplicates)
+     Device Motion, Swipe Navigation & Event Wiring
      ========================================================================== */
 
   function onShake(e) {
@@ -1014,6 +1580,8 @@
     if (a && Math.hypot(a.x, a.y, a.z) > 22 && Date.now() - lastShake > 1200) {
       lastShake = Date.now();
       launch(undefined, undefined, undefined, 0.7);
+      fgCrackerBurst(R(W * 0.2, W * 0.8), R(H * 0.2, H * 0.5), 26);
+      buzz(22);
     }
   }
 
@@ -1049,21 +1617,24 @@
     head = 0;
     party = false;
     greetingReady = false;
+    activeScreen = 'intro';
+    manualTrackLock = false;
     if (conf) conf.visible = false;
 
     setMusicMoodScale(1, 900);
 
-    const greet = $('greet');
-    greet.classList.remove('is-revealed');
-    greet.classList.add('off');
+    SCREEN_ORDER.forEach((id) => $(id).classList.add('off'));
+    $('greet').classList.remove('is-revealed');
     $('hnyTitle').classList.remove('shimmer-burst');
     $('year2027').classList.remove('glow-burst');
     $('year2027').style.setProperty('--rx', '0deg');
     $('year2027').style.setProperty('--ry', '0deg');
     $('msg').classList.remove('is-swapping', 'is-settled');
+    $('dock').classList.add('off');
     $('intro').classList.remove('off');
     $('who').value = '';
     $('note').textContent = '';
+    document.querySelectorAll('.blessing-card.is-open').forEach((c) => c.classList.remove('is-open'));
   }
 
   function bindEvents() {
@@ -1079,16 +1650,17 @@
       $('who').blur();
       askShake();
       party = true;
+      activeScreen = 'greet';
       if (conf) conf.visible = true;
 
-      // Keep music off if the user explicitly toggled Mute while on intro
-      // Otherwise start gently on this explicit submit interaction
       audio.musicGainScale = 1;
-      if (!audio.musicStarted && audio.userMuted && $('mute').textContent === 'Play Sound') {
+      if (!audio.hasInteracted && audio.userMuted) {
         enableAudio({ fadeMs: 1800 });
       }
       playSfx('cheer', 0.85);
       show(5, 250, 0.72);
+      fgCrackerBurst(W * 0.5, H * 0.45, small ? 28 : 44);
+      buzz(24);
 
       later(
         () => {
@@ -1104,15 +1676,18 @@
           const msgEl = $('msg');
           msgEl.classList.remove('is-swapping', 'is-settled');
           msgEl.textContent = DEFAULT_WISH;
+          $('xmasWish').textContent = XMAS_WISHES[0];
 
           const greet = $('greet');
           greet.classList.remove('off');
+          $('dock').classList.remove('off');
+          document.querySelectorAll('#dock button').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.go === 'greet');
+          });
           greetingReady = true;
-          // Trigger animated entrance on next frame so transitions always fire cleanly
+
           requestAnimationFrame(() => {
             greet.classList.add('is-revealed');
-
-            // Gentle emotional boost + small synchronized firework & name sparkles
             setMusicMoodScale(AUDIO_CONFIG.greetingBoost, 1400);
             later(() => {
               const nameRect = $('dear').getBoundingClientRect();
@@ -1126,6 +1701,26 @@
         },
         ren ? 4600 : 600
       );
+    });
+
+    // Photo upload triggers
+    const openPicker = () => $('photoInput').click();
+    $('introPhotoBtn').addEventListener('click', openPicker);
+    $('memPhotoBtn').addEventListener('click', openPicker);
+    $('greetPhotoBadge').addEventListener('click', () => showScreen('memories'));
+    $('wreathFrame').addEventListener('click', openPicker);
+    $('wreathFrame').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPicker();
+      }
+    });
+    $('introPhotoClear').addEventListener('click', () => applyPhoto(''));
+    $('memPhotoRemove').addEventListener('click', () => applyPhoto(''));
+    $('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handlePhotoFile(file);
+      e.target.value = '';
     });
 
     // Heading hover / touch golden shimmer
@@ -1143,8 +1738,6 @@
         yearEl.style.setProperty('--ry', `${(px * 9).toFixed(2)}deg`);
         yearEl.style.setProperty('--rx', `${(-py * 7).toFixed(2)}deg`);
       }
-
-      // Throttled delicate golden particle trail around hovered digits
       const now = performance.now();
       if (!calm && ren && now - lastTrailAt > 48) {
         lastTrailAt = now;
@@ -1159,16 +1752,11 @@
         }
       }
     });
-
     yearEl.addEventListener('pointerleave', () => {
       yearEl.style.setProperty('--rx', '0deg');
       yearEl.style.setProperty('--ry', '0deg');
     });
-
-    yearEl.addEventListener('click', (e) => {
-      triggerYearCelebration(e.clientX, e.clientY);
-    });
-
+    yearEl.addEventListener('click', (e) => triggerYearCelebration(e.clientX, e.clientY));
     yearEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -1176,7 +1764,7 @@
       }
     });
 
-    // Clickable greeting message wish cycle
+    // Clickable greeting wishes
     const msgEl = $('msg');
     msgEl.addEventListener('click', cycleWish);
     msgEl.addEventListener('keydown', (e) => {
@@ -1186,10 +1774,8 @@
       }
     });
 
-    // Special surprise sky text firework button
+    // Extended surprise sky text firework button
     $('more').addEventListener('click', startSurprise);
-
-    // Allow dismissing the surprise overlay gracefully with a click or Escape
     $('surprise').addEventListener('click', () => {
       if (surpriseActive) endSurprise();
     });
@@ -1197,10 +1783,47 @@
       if (e.key === 'Escape' && surpriseActive) endSurprise();
     });
 
+    // New Christmas & Santa screen interactions
+    $('xmasTreeBtn').addEventListener('click', sparkleTree);
+    $('treeSparkBtn').addEventListener('click', sparkleTree);
+    $('xmasWish').addEventListener('click', cycleXmasWish);
+    $('xmasWish').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cycleXmasWish();
+      }
+    });
+    $('goSantaBtn').addEventListener('click', () => showScreen('santa'));
+    $('giftBtn').addEventListener('click', openSantaGift);
+    $('giftBurstBtn').addEventListener('click', openSantaGift);
+    $('goWishesBtn').addEventListener('click', () => showScreen('memories'));
+
+    // Blessing envelope cards on Memories screen
+    document.querySelectorAll('.blessing-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const wasOpen = card.classList.contains('is-open');
+        const theme = card.dataset.theme;
+        const back = card.querySelector('.blessing-back');
+        back.textContent = BLESSINGS[theme] || DEFAULT_WISH;
+        card.classList.toggle('is-open', !wasOpen);
+        if (!wasOpen) {
+          const r = card.getBoundingClientRect();
+          fgCrackerBurst(r.left + r.width / 2, r.top + r.height / 2, 24);
+          playSfx('boom', 0.35);
+          buzz(16);
+        }
+      });
+    });
+
+    // Bottom celebration dock navigation
+    document.querySelectorAll('#dock button').forEach((btn) => {
+      btn.addEventListener('click', () => showScreen(btn.dataset.go));
+    });
+
     // Replay & Share
     $('again').addEventListener('click', resetCelebration);
     $('share').addEventListener('click', async () => {
-      const text = `Happy New Year 2027 from ${displayName || rawName}! ${SHARE_WISH}`;
+      const text = `Happy New Year 2027 & Merry Christmas from ${displayName || rawName}! ${SHARE_WISH}`;
       try {
         if (navigator.share) {
           await navigator.share({ text });
@@ -1213,10 +1836,12 @@
       }
     });
 
-    // Sky tap launches a firework or pops a balloon
+    // Sky tap launches a firework, pops a balloon & spawns foreground crackers
     $('gl').addEventListener('click', (e) => {
       const x = (e.clientX / W) * 2 - 1;
       const y = 1 - (e.clientY / H) * 2;
+      fgCrackerBurst(e.clientX, e.clientY, small ? 20 : 30);
+      buzz(14);
       if (ren) {
         const ray = new THREE.Raycaster();
         ray.setFromCamera({ x, y }, cam);
@@ -1231,8 +1856,72 @@
       launch(x * HW, y * HH, undefined, 0.72);
     });
 
-    // Audio controls — strictly explicit user interaction
+    // Global mobile tap/double-tap surprise sparkle (never blocks inputs/buttons)
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, select, label, #audio')) return;
+      const now = performance.now();
+      fgCrackerBurst(e.clientX, e.clientY, small ? 12 : 16, ['#fff3c4', '#ffd166', '#ffffff', '#ff99aa']);
+      if (now - lastTapAt < 340) {
+        // Double-tap anywhere on phone fires a golden mini barrage!
+        const w = clientToWorld(e.clientX, e.clientY);
+        launch(w.x, clamp(w.y + 0.8, 0, HH * 0.78), 'glitter', 0.5);
+        fgCrackerBurst(e.clientX, e.clientY, small ? 26 : 38);
+        buzz(24);
+      }
+      lastTapAt = now;
+    });
+
+    // Mobile swipe left/right between celebration screens
+    let touchX = 0;
+    let touchY = 0;
+    let touchActive = false;
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        if (activeScreen === 'intro' || surpriseActive || e.target.closest('input, select, button, #audio')) {
+          touchActive = false;
+          return;
+        }
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+        touchActive = true;
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      'touchend',
+      (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        const dx = e.changedTouches[0].clientX - touchX;
+        const dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const i = SCREEN_ORDER.indexOf(activeScreen);
+          if (i !== -1) {
+            const next = i + (dx < 0 ? 1 : -1);
+            if (next >= 0 && next < SCREEN_ORDER.length) showScreen(SCREEN_ORDER[next]);
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    // Audio controls & mobile popover
     $('mute').addEventListener('click', toggleAudio);
+    $('audioToggle').addEventListener('click', () => {
+      const open = $('audio').classList.toggle('is-open');
+      $('audioToggle').setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#audio') && $('audio').classList.contains('is-open')) {
+        $('audio').classList.remove('is-open');
+        $('audioToggle').setAttribute('aria-expanded', 'false');
+      }
+    });
+    $('track').addEventListener('change', (e) => {
+      switchTrack(e.target.value, { auto: false });
+      if (audio.userMuted && !audio.hasInteracted) enableAudio({ fadeMs: 1400 });
+    });
     $('mv').addEventListener('input', () => {
       if (!audio.userMuted && audio.musicEl && !audio.musicBad) {
         cancelFade();
@@ -1252,7 +1941,6 @@
       $('sky').style.transform = calm ? '' : `translate(${-mx * 12}px,${-my * 8}px)`;
     });
 
-    // Clean resize
     addEventListener('resize', fit);
   }
 
@@ -1262,7 +1950,11 @@
 
   buildHeadingSpans();
   buildYearDigits();
+  buildTreeBulbs();
   updateMuteButton();
+  updateCountdowns();
+  countdownTimer = setInterval(updateCountdowns, 1000);
+  addEventListener('pagehide', () => clearInterval(countdownTimer));
 
   try {
     build();
@@ -1271,11 +1963,12 @@
     $('note').textContent = '3D effects are unavailable on this device.';
   }
 
+  initForeground();
   fit();
   bindEvents();
   requestAnimationFrame(tick);
 
-  // Subtle ambient visual fireworks (audio stays off until user clicks sound button)
+  // Subtle ambient visual fireworks (audio stays off until explicit user interaction)
   later(() => launch(undefined, undefined, undefined, 0.5), 900);
   setInterval(() => {
     if (!document.hidden && !calm) {
