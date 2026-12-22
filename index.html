@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M16 4l2.9 9.1L28 16l-9.1 2.9L16 28l-2.9-9.1L4 16l9.1-2.9z' fill='%23f5d075'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}.off{display:none!important}html,body{height:100%;margin:0;overflow:hidden;background:#02030a}</style>
-<link rel="stylesheet" href="css/style.css?v=2027.4">
+<link rel="stylesheet" href="css/style.css?v=2027.5">
 </head>
 <body>
 <div id="storyProgress" class="story-progress off" aria-hidden="true" hidden><span id="storyProgressBar"></span></div>
@@ -15,7 +15,7 @@
 <canvas id="gl" aria-label="Fireworks, balloons and confetti. Tap the sky to launch a firework."></canvas>
 <div id="dim" aria-hidden="true"></div>
 
-<!-- Existing Intro Screen (design preserved; subtle optional photo chip added) -->
+<!-- Intro Screen (existing design preserved) -->
 <form class="stage" id="intro">
  <p>A NEW CHAPTER BEGINS</p>
  <h1 class="gold">Ready for a little magic?</h1>
@@ -31,26 +31,25 @@
  <button class="main" type="submit">Make My 2027 Magical ✨</button>
 </form>
 
-<!-- Hidden shared file input for client-side photo personalization -->
 <input type="file" id="photoInput" accept="image/*" hidden>
 
-<!-- STORY STAGE 1: Short Christmas Celebration Intro (5-6s, skippable) -->
+<!-- Story Stage 1: Christmas Celebration Intro -->
 <section class="stage story-stage off" id="storyXmas" aria-live="polite" aria-label="Christmas celebration introduction" hidden>
  <div class="festive-top" aria-hidden="true">
-  <img class="festive-garland" src="assets/images/garland.png" alt="">
-  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="">
+  <img class="festive-garland" src="assets/images/garland.png" alt="" loading="lazy" decoding="async">
+  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="" loading="lazy" decoding="async">
  </div>
- <img class="hang-ornament hang-left" src="assets/images/ornament.png" alt="" aria-hidden="true">
- <img class="hang-ornament hang-right" src="assets/images/ornament.png" alt="" aria-hidden="true">
+ <img class="hang-ornament hang-left" src="assets/images/ornament.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+ <img class="hang-ornament hang-right" src="assets/images/ornament.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
  <div class="story-tree-mini" aria-hidden="true">
-  <img src="assets/images/xmas-tree.png" alt="">
+  <img src="assets/images/xmas-tree.png" alt="" loading="lazy" decoding="async">
  </div>
  <p class="eyebrow">DEC 25 &bull; THE CELEBRATION BEGINS</p>
  <h1 class="gold story-title">MERRY CHRISTMAS!</h1>
- <p class="story-sub" id="storyXmasSub">Warm lights, snowy skies &amp; festive magic ✨</p>
+ <p class="story-sub" id="storyXmasSub">Warm lights, golden stars &amp; festive magic ✨</p>
 </section>
 
-<!-- STORY STAGE 2: Phonk Motivation 2026 -> 2027 Drop (~7s, auto-advances) -->
+<!-- Story Stage 2: Phonk Motivation 2026 -> 2027 Drop -->
 <section class="stage story-stage off" id="storyBye" aria-live="polite" aria-label="Motivational farewell to 2026" hidden>
  <div class="news-badge hype-badge" id="newsBadge">LOCK IN &bull; 2027</div>
  <h1 class="gold story-bye-main" id="byeHeadline">2026 IS OVER...</h1>
@@ -58,20 +57,20 @@
  <p class="story-bye-tag" id="byeTag"></p>
 </section>
 
-<!-- STORY STAGE 3: Final Cinematic Countdown (5 → 4 → 3 → 2 → 1 → GOODBYE 2026!) -->
+<!-- Story Stage 3: Final Cinematic Countdown -->
 <section class="stage story-stage off" id="storyCount" aria-live="assertive" aria-label="Final countdown to 2027" hidden>
  <p class="eyebrow" id="countEyebrow">WAIT...</p>
  <p class="story-sub" id="countLead">2027 IS ALMOST HERE!</p>
  <div class="count-num gold" id="countNum">5</div>
 </section>
 
-<!-- Auto-Tour & Skip Story Controls -->
+<!-- Auto-Tour & Skip Controls -->
 <div class="tour-controls off" id="tourControls" hidden>
  <button class="tour-chip" id="autoToggleBtn" type="button" aria-pressed="false">⏸ Pause Auto</button>
  <button class="tour-chip off" id="skipStory" type="button" hidden>Skip ⏭</button>
 </div>
 
-<!-- STAGE 4 (Main Greeting Screen — existing design preserved!) -->
+<!-- Stage 4: Main 2027 Greeting (existing design preserved) -->
 <main class="stage off" id="greet" data-screen="greet" hidden>
  <div class="greet-photo-badge off" id="greetPhotoBadge" title="Tap to change photo" hidden>
   <img id="greetPhotoImg" alt="Personalized greeting photo">
@@ -79,7 +78,7 @@
  <h1 class="hny-title" id="hnyTitle" aria-label="HAPPY NEW YEAR">HAPPY NEW YEAR</h1>
  <div class="year gold" id="year2027" role="button" tabindex="0" aria-label="2027. Click for a golden firework burst." title="Tap 2027 for a golden burst">2027</div>
  <div class="name" id="dear" aria-live="polite"></div>
- <p id="msg" class="wish-msg" role="button" tabindex="0" aria-live="polite" title="Tap for another funny New Year wish"></p>
+ <p id="msg" class="wish-msg" role="button" tabindex="0" aria-live="polite" title="Tap for another New Year wish"></p>
  <div class="row">
   <button class="main" id="more" type="button">One More Surprise ✨</button>
   <button id="wishBtn" type="button">Next Wish ✨</button>
@@ -88,19 +87,19 @@
  </div>
 </main>
 
-<!-- Screen: Christmas Tree Magic (real fetched tree, garland, lights & ornament) -->
+<!-- Screen: Christmas Tree Magic -->
 <section class="stage xmas-stage off" id="xmas" data-screen="xmas" aria-label="Merry Christmas tree celebration" hidden>
  <div class="festive-top" aria-hidden="true">
-  <img class="festive-garland" src="assets/images/garland.png" alt="">
-  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="">
+  <img class="festive-garland" src="assets/images/garland.png" alt="" loading="lazy" decoding="async">
+  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="" loading="lazy" decoding="async">
  </div>
- <img class="hang-ornament hang-left" src="assets/images/ornament.png" alt="" aria-hidden="true">
- <img class="hang-ornament hang-right" src="assets/images/ornament.png" alt="" aria-hidden="true">
+ <img class="hang-ornament hang-left" src="assets/images/ornament.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+ <img class="hang-ornament hang-right" src="assets/images/ornament.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
 
  <div class="xmas-layout">
   <button class="tree-wrap" id="xmasTreeBtn" type="button" aria-label="Tap the Christmas tree to twinkle lights and sparkle">
    <span class="tree-aura" aria-hidden="true"></span>
-   <img class="xmas-tree-img" src="assets/images/xmas-tree.png" alt="Decorated real Christmas tree with warm lights and gifts">
+   <img class="xmas-tree-img" src="assets/images/xmas-tree.png" alt="Decorated real Christmas tree with warm lights and gifts" loading="lazy" decoding="async">
    <span class="tree-bulbs" id="treeBulbs" aria-hidden="true"></span>
   </button>
 
@@ -111,47 +110,47 @@
    <p class="xmas-wish" id="xmasWish" role="button" tabindex="0" aria-live="polite" title="Tap for another Christmas wish"></p>
    <div class="row">
     <button class="main" id="treeSparkBtn" type="button">Light Up Tree ✨</button>
-    <button id="goSantaBtn" type="button">Visit Santa 🎅</button>
+    <button id="goSantaBtn" type="button">Santa Gifts 🎁</button>
    </div>
    <p class="tap-hint">Tap the tree to change its glow &amp; sparkle</p>
   </div>
  </div>
 </section>
 
-<!-- Screen: Santa's Midnight Visit (real Santa, golden reindeer sleigh & gift box) -->
+<!-- Screen: Santa's Midnight Gift Drop -->
 <section class="stage santa-stage off" id="santa" data-screen="santa" aria-label="Santa Claus midnight surprise" hidden>
  <div class="festive-top" aria-hidden="true">
-  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="">
+  <img class="festive-lights" src="assets/images/fairy-lights.png" alt="" loading="lazy" decoding="async">
  </div>
  <div class="sleigh-sky" aria-hidden="true">
-  <img class="sleigh-img" src="assets/images/santa-sleigh.png" alt="">
+  <img class="sleigh-img" src="assets/images/santa-sleigh.png" alt="" loading="lazy" decoding="async">
  </div>
 
  <div class="santa-layout">
   <div class="santa-figure">
-   <img class="santa-img" src="assets/images/santa.png" alt="Santa Claus holding a red and gold gift sack">
+   <img class="santa-img" src="assets/images/santa.png" alt="Santa Claus holding a red and gold gift sack" loading="lazy" decoding="async">
    <div class="santa-photo-orb off" id="santaPhotoOrb" title="Your festive memory" hidden>
     <img id="santaPhotoImg" alt="Your uploaded photo">
    </div>
   </div>
 
   <div class="santa-copy">
-   <p class="eyebrow">HO HO HO &bull; MIDNIGHT EXPRESS</p>
-   <h2 class="gold santa-title">Santa's Surprise</h2>
-   <button class="gift-trigger" id="giftBtn" type="button" aria-label="Tap to open Santa's gift box">
-    <img class="gift-img" src="assets/images/gift-box.png" alt="Festive red Christmas gift box">
+   <p class="eyebrow">MIDNIGHT GIFT EXPRESS</p>
+   <h2 class="gold santa-title">Season's Gifts</h2>
+   <button class="gift-trigger" id="giftBtn" type="button" aria-label="Tap to open the next gift box">
+    <img class="gift-img" src="assets/images/gift-box.png" alt="Festive red Christmas gift box" loading="lazy" decoding="async">
     <span class="gift-cta" id="giftCta">Tap to open your gift</span>
    </button>
    <p class="gift-reveal" id="giftReveal" aria-live="polite"></p>
    <div class="row">
-    <button class="main" id="giftBurstBtn" type="button">Another Gift 🎁</button>
+    <button class="main" id="giftBurstBtn" type="button">Next Gift 🎁</button>
     <button id="goWishesBtn" type="button">2027 Wishes &amp; Photo</button>
    </div>
   </div>
  </div>
 </section>
 
-<!-- Screen: Live Countdown, Golden Wreath Photo Frame, Story Controls & Blessing Cards -->
+<!-- Screen: Countdown, Wreath Photo Keepsake & 2027 Blessings -->
 <section class="stage memories-stage off" id="memories" data-screen="memories" aria-label="Countdown, photo keepsake and 2027 wishes" hidden>
  <p class="eyebrow">COUNTDOWN &amp; KEEPSAKE</p>
  <h2 class="gold mem-title" id="memTitle">Celebrating With You</h2>
@@ -177,7 +176,7 @@
       <small>Tap to add<br>your photo</small>
      </div>
     </div>
-    <img class="wreath-overlay" src="assets/images/wreath.png" alt="" aria-hidden="true">
+    <img class="wreath-overlay" src="assets/images/wreath.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
    </div>
    <div class="photo-actions">
     <button class="photo-chip" id="memPhotoBtn" type="button">Add Photo</button>
@@ -186,7 +185,7 @@
   </div>
 
   <div class="blessings-panel">
-   <p class="blessings-heading">Tap an envelope for a 2027 blessing</p>
+   <p class="blessings-heading">2027 Blessings</p>
    <div class="blessings-grid" id="blessingsGrid">
     <button class="blessing-card" type="button" data-theme="love">
      <span class="blessing-front"><strong>Love &amp; Peace</strong><small>Tap to reveal</small></span>
@@ -197,40 +196,41 @@
      <span class="blessing-back"></span>
     </button>
     <button class="blessing-card" type="button" data-theme="joy">
-     <span class="blessing-front"><strong>Joy &amp; Adventure</strong><small>Tap to reveal</small></span>
+     <span class="blessing-front"><strong>Joy &amp; Purpose</strong><small>Tap to reveal</small></span>
      <span class="blessing-back"></span>
     </button>
    </div>
    <div class="story-replay-row">
-    <button class="photo-chip" id="replayTourBtn" type="button">▶ Full Auto Tour</button>
-    <button class="photo-chip" id="replayXmasBtn" type="button">🎄 Xmas Intro</button>
-    <button class="photo-chip" id="replayByeBtn" type="button">🔥 Phonk Drop</button>
+    <button class="photo-chip" id="replayTourBtn" type="button">▶ Full Tour</button>
+    <button class="photo-chip" id="replayXmasBtn" type="button">🎄 Xmas</button>
+    <button class="photo-chip" id="replayByeBtn" type="button">🔥 Phonk</button>
     <button class="photo-chip" id="fireBarrageBtn" type="button">🎆 Fireworks</button>
    </div>
   </div>
  </div>
 </section>
 
-<!-- Extended Special Sky Firework Reveal ("MAKE 2027 UNFORGETTABLE") -->
+<!-- Grand Finale Solo Sky Reveal ("MAKE 2027 UNFORGETTABLE") -->
 <div class="surprise off" id="surprise" role="dialog" aria-modal="false" aria-live="polite" aria-label="Special New Year message" hidden>
+ <div class="surprise-glow" aria-hidden="true"></div>
  <div class="surprise-eyebrow">MAKE 2027</div>
  <div class="surprise-main gold">UNFORGETTABLE</div>
  <div class="surprise-name gold" id="surpriseName"></div>
  <div class="surprise-hint" id="surpriseHint">Tap anywhere to return</div>
 </div>
 
-<!-- FOREGROUND Canvas: glossy floating balloons, crackers, sparks, snow & phone tap bursts -->
+<!-- Foreground Canvas: golden star flares, shooting stars, balloons, crackers & snow -->
 <canvas id="fx-front" aria-hidden="true"></canvas>
 
-<!-- Compact Celebration Screen Dock (shown after story completes or is skipped) -->
+<!-- Compact Celebration Screen Dock -->
 <nav class="dock off" id="dock" aria-label="Celebration screens" hidden>
  <button type="button" data-go="greet" class="active">✨ 2027</button>
  <button type="button" data-go="xmas">🎄 Xmas</button>
- <button type="button" data-go="santa">🎅 Santa</button>
- <button type="button" data-go="memories">🎁 Wishes</button>
+ <button type="button" data-go="santa">🎁 Gifts</button>
+ <button type="button" data-go="memories">🌟 Wishes</button>
 </nav>
 
-<!-- Audio Controls with Multiple Tracks (New Year, Indian Celebration, Christmas, Comedy) -->
+<!-- Audio Controls (Full Phonk Motivation default — zero laughing/funny tracks) -->
 <div id="audio" aria-label="Audio controls">
  <button id="mute" type="button" aria-pressed="true">Play Sound</button>
  <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="audioPanel" aria-label="Music tracks and volume settings">♫ Music</button>
@@ -238,12 +238,11 @@
   <select id="track" aria-label="Select background music track">
    <option value="phonk">🔥 Phonk Motivation</option>
    <option value="hiphop">🎤 Hip-Hop Motivation</option>
-   <option value="newyear">🎉 New Year Party</option>
    <option value="indian">🇮🇳 Indian Celebration</option>
-   <option value="xmasDance">🎅 Santa Dance</option>
-   <option value="santaMagic">🎄 Christmas Magic</option>
+   <option value="newyear">🎉 New Year Celebration</option>
+   <option value="santaMagic">🎄 Christmas Chimes</option>
   </select>
-  <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".35" aria-label="Music volume"></label>
+  <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".4" aria-label="Music volume"></label>
   <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".55" aria-label="Sound effects volume"></label>
  </div>
 </div>
@@ -251,6 +250,6 @@
 <div id="note" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/app.js?v=2027.4"></script>
+<script src="js/app.js?v=2027.5"></script>
 </body>
 </html>

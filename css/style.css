@@ -68,12 +68,14 @@ body.bye-mode #dim {
   opacity: 1;
 }
 
-body.surprise-mode #greet,
-body.surprise-mode .dock {
-  opacity: 0;
-  visibility: hidden;
+body.surprise-mode .stage,
+body.surprise-mode .dock,
+body.surprise-mode .tour-controls {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
   transform: scale(0.96);
-  transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+  transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
 }
 
 .stage {
@@ -1208,9 +1210,15 @@ p {
 .photo-actions,
 .story-replay-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 6px;
+}
+
+.story-replay-row .photo-chip {
+  padding: 6px 10px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .blessings-panel {
@@ -1231,15 +1239,15 @@ p {
 .blessings-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .blessing-card {
   width: 100%;
-  min-height: 52px;
-  padding: 9px 14px;
+  min-height: 48px;
+  padding: 8px 14px;
   border-radius: 8px;
-  background: linear-gradient(135deg, rgba(20, 16, 8, 0.82), rgba(7, 11, 28, 0.86));
+  background: linear-gradient(135deg, rgba(20, 16, 8, 0.84), rgba(7, 11, 28, 0.88));
   border: 1px solid rgba(233, 198, 111, 0.55);
   pointer-events: auto;
   cursor: pointer;
@@ -1295,6 +1303,18 @@ p {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+.surprise-glow {
+  position: absolute;
+  width: min(760px, 95vw);
+  height: min(360px, 50vh);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 212, 74, 0.28) 0%, rgba(255, 190, 56, 0.1) 42%, rgba(0, 0, 0, 0) 72%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: -1;
+  animation: auraPulse 3.6s ease-in-out infinite;
 }
 
 .surprise.is-showing { pointer-events: auto; cursor: pointer; }
@@ -1539,6 +1559,7 @@ button {
   .wreath-frame { width: 142px; height: 142px; }
   .cd-card { min-width: 138px; padding: 6px 10px; }
   .blessing-card { min-height: 44px; padding: 8px 12px; }
+  .story-replay-row { flex-wrap: wrap; }
   .row button { padding: 9px 13px; font-size: 13px; }
   .dock { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 14px); }
   .dock button { padding: 7px 9px; font-size: 11px; }
