@@ -1,0 +1,38 @@
+Music Asset License & Source Notes
+===================================
+
+File: music.mp3
+Title: This Our Year! (Happy New Year!)
+Artist: Michael Ramir C.
+Duration: 2:22 (4,555,037 bytes, MP3)
+Source Page: https://mixkit.co/free-stock-music/tag/new-year/
+Download URL: https://assets.mixkit.co/music/927/927.mp3
+License: Mixkit Stock Music Free License (https://mixkit.co/license/)
+
+Audio Content Verification:
+- Real celebratory vocal New Year track (includes crowd countdown "10...1",
+  joyful pop/disco groove with brass, and vocals singing "This is our year"
+  and "Happy New Year!").
+
+License Summary (verify latest terms at https://mixkit.co/license/):
+- Permitted: Free for personal and commercial web projects, online ads,
+  social media, and podcasts. No attribution required (credited here as
+  good practice).
+- Restrictions: Do not use in TV/radio broadcast, CDs/DVDs, or video games;
+  do not remix or redistribute the MP3 as a standalone stock asset.
+
+Note on Pixabay Tracks Requested for Investigation:
+- https://pixabay.com/music/instrumental-happy-new-year-625706/
+- https://pixabay.com/music/instrumental-new-year-celebration-625717/
+- https://pixabay.com/music/christmas-happy-new-year-music-457512/
+Automated inspection returned HTTP 403 from Pixabay, and Chrome remote
+debugging was unavailable in this environment, so those pages could not be
+verified or downloaded without bypassing access controls. Mixkit provided a
+properly licensed, directly downloadable vocal Happy New Year MP3 instead.
+
+Sound Effects:
+- Fireworks and cracker sounds preserve the existing Web Audio synthesis
+  engine from the original app (no external SFX files required). Optional
+  local files (assets/audio/firework.mp3, assets/audio/cheer.mp3) can be
+  enabled via AUDIO_CONFIG in js/app.js if you add them later.
+
