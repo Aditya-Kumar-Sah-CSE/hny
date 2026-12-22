@@ -7,9 +7,10 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M16 4l2.9 9.1L28 16l-9.1 2.9L16 28l-2.9-9.1L4 16l9.1-2.9z' fill='%23f5d075'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}.off{display:none!important}html,body{height:100%;margin:0;overflow:hidden;background:#02030a}</style>
-<link rel="stylesheet" href="css/style.css?v=2027.3">
+<link rel="stylesheet" href="css/style.css?v=2027.4">
 </head>
 <body>
+<div id="storyProgress" class="story-progress off" aria-hidden="true" hidden><span id="storyProgressBar"></span></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="gl" aria-label="Fireworks, balloons and confetti. Tap the sky to launch a firework."></canvas>
 <div id="dim" aria-hidden="true"></div>
@@ -49,10 +50,10 @@
  <p class="story-sub" id="storyXmasSub">Warm lights, snowy skies &amp; festive magic ✨</p>
 </section>
 
-<!-- STORY STAGE 2: Funny Indian Meme-Style Goodbye 2026 (~7s, skippable) -->
-<section class="stage story-stage off" id="storyBye" aria-live="polite" aria-label="Funny farewell to 2026" hidden>
- <div class="news-badge" id="newsBadge">BREAKING NEWS!</div>
- <h1 class="gold story-bye-main" id="byeHeadline">2026 IS FINALLY LEAVING...</h1>
+<!-- STORY STAGE 2: Phonk Motivation 2026 -> 2027 Drop (~7s, auto-advances) -->
+<section class="stage story-stage off" id="storyBye" aria-live="polite" aria-label="Motivational farewell to 2026" hidden>
+ <div class="news-badge hype-badge" id="newsBadge">LOCK IN &bull; 2027</div>
+ <h1 class="gold story-bye-main" id="byeHeadline">2026 IS OVER...</h1>
  <p class="story-bye-punch" id="byePunch"></p>
  <p class="story-bye-tag" id="byeTag"></p>
 </section>
@@ -64,8 +65,11 @@
  <div class="count-num gold" id="countNum">5</div>
 </section>
 
-<!-- Skip Story Button (visible only during automated Stages 1-3) -->
-<button class="skip-btn off" id="skipStory" type="button" hidden>Skip Intro ⏭</button>
+<!-- Auto-Tour & Skip Story Controls -->
+<div class="tour-controls off" id="tourControls" hidden>
+ <button class="tour-chip" id="autoToggleBtn" type="button" aria-pressed="false">⏸ Pause Auto</button>
+ <button class="tour-chip off" id="skipStory" type="button" hidden>Skip ⏭</button>
+</div>
 
 <!-- STAGE 4 (Main Greeting Screen — existing design preserved!) -->
 <main class="stage off" id="greet" data-screen="greet" hidden>
@@ -78,7 +82,7 @@
  <p id="msg" class="wish-msg" role="button" tabindex="0" aria-live="polite" title="Tap for another funny New Year wish"></p>
  <div class="row">
   <button class="main" id="more" type="button">One More Surprise ✨</button>
-  <button id="wishBtn" type="button">One More Wish 😂</button>
+  <button id="wishBtn" type="button">Next Wish ✨</button>
   <button id="share" type="button">Share</button>
   <button id="again" type="button">Replay</button>
  </div>
@@ -198,9 +202,10 @@
     </button>
    </div>
    <div class="story-replay-row">
-    <button class="photo-chip" id="replayXmasBtn" type="button">🎄 Replay Xmas</button>
-    <button class="photo-chip" id="replayByeBtn" type="button">😂 Replay 2026 Bye</button>
-    <button class="photo-chip" id="fireBarrageBtn" type="button">🎆 More Fireworks</button>
+    <button class="photo-chip" id="replayTourBtn" type="button">▶ Full Auto Tour</button>
+    <button class="photo-chip" id="replayXmasBtn" type="button">🎄 Xmas Intro</button>
+    <button class="photo-chip" id="replayByeBtn" type="button">🔥 Phonk Drop</button>
+    <button class="photo-chip" id="fireBarrageBtn" type="button">🎆 Fireworks</button>
    </div>
   </div>
  </div>
@@ -231,11 +236,12 @@
  <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="audioPanel" aria-label="Music tracks and volume settings">♫ Music</button>
  <div id="audioPanel" class="audio-panel">
   <select id="track" aria-label="Select background music track">
+   <option value="phonk">🔥 Phonk Motivation</option>
+   <option value="hiphop">🎤 Hip-Hop Motivation</option>
    <option value="newyear">🎉 New Year Party</option>
    <option value="indian">🇮🇳 Indian Celebration</option>
    <option value="xmasDance">🎅 Santa Dance</option>
    <option value="santaMagic">🎄 Christmas Magic</option>
-   <option value="comedy">😂 Comedy Mode</option>
   </select>
   <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".35" aria-label="Music volume"></label>
   <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".55" aria-label="Sound effects volume"></label>
@@ -245,6 +251,6 @@
 <div id="note" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/app.js?v=2027.3"></script>
+<script src="js/app.js?v=2027.4"></script>
 </body>
 </html>
