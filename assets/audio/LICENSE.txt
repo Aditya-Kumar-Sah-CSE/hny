@@ -1,39 +1,48 @@
 Music Assets License & Source Notes
 ====================================
 
-All four tracks are sourced from Mixkit (https://mixkit.co/) under the
-Mixkit Stock Music Free License (https://mixkit.co/license/).
+All music files are stored locally under assets/audio/.
+See ../../ASSET_CREDITS.md for the full credits table including SFX and images.
 
-1. music.mp3 (4.34 MB)
-   Title: This Our Year! (Happy New Year!)
-   Artist: Michael Ramir C.
+1. phonk.mp3 (3.29 MB)
+   Title: Industrial 808 Phonk Wave — Fox72z
+   Source: https://archive.org/details/Fox72z-industrial-808-phonk-wave
+   License: Public Domain Mark 1.0
+
+2. midnight-sky.mp3 (4.33 MB)
+   Title: Staring at the Night Sky
+   Source: https://assets.mixkit.co/music/168/168.mp3
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)
+   Notes: Licensed nostalgic starry-night piano alternative (copyrighted
+          commercial "Night Changes" recording is NOT bundled).
+
+3. fairy-garden.mp3 (3.14 MB)
+   Title: Little Bells
+   Source: https://assets.mixkit.co/music/506/506.mp3
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)
+
+4. jingle-bells.mp3 (3.16 MB)
+   Title: Jingle Bells (2020) — Starlifter and Roots in Blue,
+          United States Air Force Band of Mid-America
+   Source: https://commons.wikimedia.org/wiki/File:Jingle_Bells_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3
+   License: Public Domain (U.S. Government work)
+
+5. music.mp3 (4.34 MB)
+   Title: This Our Year! (Happy New Year!) — Michael Ramir C.
    Source: https://assets.mixkit.co/music/927/927.mp3
-   Notes: Real vocal New Year celebration track with crowd countdown ("10...1")
-          and "Happy New Year!" vocals.
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)
 
-2. india.mp3 (3.21 MB)
+6. hiphop.mp3 (3.03 MB)
+   Title: C.B.P.D
+   Source: https://assets.mixkit.co/music/400/400.mp3
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)
+
+7. india.mp3 (3.21 MB)
    Title: India
    Source: https://assets.mixkit.co/music/205/205.mp3
-   Tag Page: https://mixkit.co/free-stock-music/tag/indian/
-   Notes: Upbeat modern Indian celebratory dance groove with Indian flute and
-          rhythmic percussion.
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)
 
-3. xmas-dance.mp3 (3.45 MB)
-   Title: Let's All Dance This Christmas
-   Source: https://assets.mixkit.co/music/911/911.mp3
-   Tag Page: https://mixkit.co/free-stock-music/tag/christmas/
-   Notes: Upbeat vocal Christmas & New Year party track featuring "Ho ho ho!",
-          sleigh bells, and "Merry Christmas and a Happy New Year!" vocals.
-
-4. santa-magic.mp3 (5.05 MB)
+8. santa-magic.mp3 (5.05 MB)
    Title: Santa Claus is Here!
    Source: https://assets.mixkit.co/music/533/533.mp3
-   Tag Page: https://mixkit.co/free-stock-music/tag/festive/
-   Notes: Magical orchestral Christmas chimes and bells instrumental.
-
-License Summary (verify latest terms at https://mixkit.co/license/):
-- Permitted: Free for personal and commercial web projects, online ads,
-  social media, and podcasts. No attribution required (credited here as
-  good practice).
-- Restrictions: Do not use in TV/radio broadcast, CDs/DVDs, or video games;
-  do not remix or redistribute MP3 files as standalone stock assets.
+   License: Mixkit Stock Music Free License (https://mixkit.co/license/)

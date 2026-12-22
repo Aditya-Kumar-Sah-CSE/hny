@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M16 4l2.9 9.1L28 16l-9.1 2.9L16 28l-2.9-9.1L4 16l9.1-2.9z' fill='%23f5d075'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}.off{display:none!important}html,body{height:100%;margin:0;overflow:hidden;background:#02030a}</style>
-<link rel="stylesheet" href="css/style.css?v=2027.5">
+<link rel="stylesheet" href="css/style.css?v=2027.6">
 </head>
 <body>
 <div id="storyProgress" class="story-progress off" aria-hidden="true" hidden><span id="storyProgressBar"></span></div>
@@ -236,12 +236,16 @@
  <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="audioPanel" aria-label="Music tracks and volume settings">♫ Music</button>
  <div id="audioPanel" class="audio-panel">
   <select id="track" aria-label="Select background music track">
-   <option value="phonk">🔥 Phonk Motivation</option>
+   <option value="phonk" selected>🔥 Phonk Motivation</option>
+   <option value="midnight">🌙 Midnight Sky (Night Vibe)</option>
+   <option value="fairyGarden">🧚 Fairy Garden</option>
+   <option value="jingleBells">🔔 Jingle Bells</option>
+   <option value="newyear">🎉 Happy New Year Song</option>
    <option value="hiphop">🎤 Hip-Hop Motivation</option>
    <option value="indian">🇮🇳 Indian Celebration</option>
-   <option value="newyear">🎉 New Year Celebration</option>
    <option value="santaMagic">🎄 Christmas Chimes</option>
   </select>
+  <button id="autoMixBtn" type="button" class="auto-mix-btn" aria-pressed="true" title="Automatically change music on repeat">🔁 Auto Mix: ON</button>
   <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".4" aria-label="Music volume"></label>
   <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".55" aria-label="Sound effects volume"></label>
  </div>
@@ -250,6 +254,6 @@
 <div id="note" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/app.js?v=2027.5"></script>
+<script src="js/app.js?v=2027.6"></script>
 </body>
 </html>

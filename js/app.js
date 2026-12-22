@@ -58,14 +58,39 @@
     joy: 'May golden skies, steady purpose, and quiet victory follow you everywhere.'
   };
 
-  // Verified local music tracks — Phonk Motivation is default across the entire tour
+  // Verified local music tracks — Phonk Motivation starts tour #1; Auto Mix rotates on repeat
   const TRACKS = {
     phonk: 'assets/audio/phonk.mp3',
+    midnight: 'assets/audio/midnight-sky.mp3',
+    fairyGarden: 'assets/audio/fairy-garden.mp3',
+    jingleBells: 'assets/audio/jingle-bells.mp3',
+    newyear: 'assets/audio/music.mp3',
     hiphop: 'assets/audio/hiphop.mp3',
     indian: 'assets/audio/india.mp3',
-    newyear: 'assets/audio/music.mp3',
     santaMagic: 'assets/audio/santa-magic.mp3'
   };
+
+  const TRACK_LABELS = {
+    phonk: 'Phonk Motivation',
+    midnight: 'Midnight Sky',
+    fairyGarden: 'Fairy Garden',
+    jingleBells: 'Jingle Bells',
+    newyear: 'Happy New Year Song',
+    hiphop: 'Hip-Hop Motivation',
+    indian: 'Indian Celebration',
+    santaMagic: 'Christmas Chimes'
+  };
+
+  const AUTO_PLAYLIST = [
+    'phonk',
+    'midnight',
+    'fairyGarden',
+    'jingleBells',
+    'newyear',
+    'hiphop',
+    'indian',
+    'santaMagic'
+  ];
 
   // Clean cinematic SFX only (zero laughing, horn, or goofy sounds)
   const SFX_FILES = {
@@ -117,6 +142,8 @@
   let treeGlowIdx = 0;
   let giftIdx = 0;
   let manualTrackLock = false;
+  let autoMix = true;
+  let tourRunCount = 0;
   let countdownTimer = 0;
   let noteTimer = 0;
 
@@ -188,10 +215,15 @@
     if (audio.musicEl) return audio.musicEl;
     const el = new Audio();
     el.src = TRACKS[audio.currentTrack] || TRACKS.phonk;
-    el.loop = true;
+    el.loop = !autoMix;
     el.preload = 'metadata';
     el.volume = 0;
     el.playsInline = true;
+    el.addEventListener('ended', () => {
+      if (autoMix && !audio.userMuted && audio.hasInteracted) {
+        playNextTrack({ reason: 'ended', fadeOutMs: 0, fadeInMs: 850 });
+      }
+    });
     el.addEventListener('error', () => {
       audio.musicBad = true;
       audio.musicStarting = false;
@@ -202,6 +234,31 @@
     });
     audio.musicEl = el;
     return el;
+  }
+
+  function updateAutoMixButton() {
+    const btn = $('autoMixBtn');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(autoMix));
+    btn.textContent = autoMix ? '🔁 Auto Mix: ON' : '🔂 Repeat: 1';
+  }
+
+  function toggleAutoMix() {
+    autoMix = !autoMix;
+    if (audio.musicEl) audio.musicEl.loop = !autoMix;
+    updateAutoMixButton();
+    showNote(autoMix ? 'Auto Mix ON — song changes automatically on repeat.' : 'Repeat 1 — current track loops continuously.', 2800);
+  }
+
+  function playNextTrack({ reason = 'next', fadeOutMs = 260, fadeInMs = 900 } = {}) {
+    const idx = AUTO_PLAYLIST.indexOf(audio.currentTrack);
+    const nextKey = AUTO_PLAYLIST[(idx + 1) % AUTO_PLAYLIST.length];
+    manualTrackLock = false;
+    switchTrack(nextKey, { auto: true, ignoreLock: true, fadeOutMs, fadeInMs });
+    if (!audio.userMuted || reason === 'repeat') {
+      showNote(`♫ Now playing: ${TRACK_LABELS[nextKey] || nextKey}`, 3200);
+    }
+    return nextKey;
   }
 
   function preloadEssentialSfx() {
@@ -271,9 +328,9 @@
     fadeMusicTo(getDesiredMusicVolume(), fadeMs);
   }
 
-  function switchTrack(key, { auto = false, fadeOutMs = 260, fadeInMs = 900, seekSec = 0 } = {}) {
+  function switchTrack(key, { auto = false, ignoreLock = false, fadeOutMs = 260, fadeInMs = 900, seekSec = 0 } = {}) {
     if (!TRACKS[key]) return;
-    if (auto && manualTrackLock) return;
+    if (auto && !ignoreLock && manualTrackLock) return;
     if (key === audio.currentTrack && audio.musicEl && !audio.musicEl.paused) {
       $('track').value = key;
       return;
@@ -284,6 +341,7 @@
     if (!auto) manualTrackLock = true;
 
     const el = setupMusicElement();
+    el.loop = !autoMix;
     const wasPlaying = !audio.userMuted && audio.hasInteracted;
     const loadNext = () => {
       el.src = TRACKS[key];
@@ -1047,6 +1105,7 @@
   function startFullAutoTour() {
     clearTimers(storyTimers);
     endSurprise();
+    tourRunCount += 1;
     autoTourActive = true;
     storyRunning = true;
     party = true;
@@ -1054,8 +1113,12 @@
     setHidden($('tourControls'), false);
     setHidden($('storyProgress'), false);
     updateAutoChip();
-    // Keep full Phonk Motivation unbroken from start to finish (unless user locked another track)
-    if (!manualTrackLock) switchTrack('phonk', { auto: true, fadeOutMs: 120, fadeInMs: 650 });
+    // Run #1 defaults to Phonk Motivation; every repeat rotates songs when Auto Mix is ON
+    if (tourRunCount > 1 && autoMix) {
+      playNextTrack({ reason: 'repeat', fadeOutMs: 180, fadeInMs: 750 });
+    } else if (!manualTrackLock && tourRunCount === 1) {
+      switchTrack('phonk', { auto: true, fadeOutMs: 120, fadeInMs: 650 });
+    }
     runStoryXmas({ chain: true });
   }
 
@@ -1099,7 +1162,7 @@
     setProgress(22);
 
     playSfx('recordScratch', 0.65);
-    if (!manualTrackLock) switchTrack('phonk', { auto: true, fadeOutMs: 100, fadeInMs: 320 });
+    if (!chain && !manualTrackLock) switchTrack('phonk', { auto: true, fadeOutMs: 100, fadeInMs: 320 });
 
     $('newsBadge').textContent = 'LOCK IN • 2027';
     $('byeHeadline').textContent = '2026 IS OVER...';
@@ -1704,6 +1767,7 @@
       switchTrack(e.target.value, { auto: false });
       if (audio.userMuted && !audio.hasInteracted) enableAudio({ fadeMs: 1200 });
     });
+    $('autoMixBtn').addEventListener('click', toggleAutoMix);
     $('mv').addEventListener('input', () => {
       if (!audio.userMuted && audio.musicEl && !audio.musicBad) { cancelFade(); audio.musicEl.volume = getDesiredMusicVolume(); }
     });
@@ -1726,6 +1790,7 @@
   buildYearDigits();
   buildTreeBulbs();
   updateMuteButton();
+  updateAutoMixButton();
   updateCountdowns();
   countdownTimer = setInterval(updateCountdowns, 1000);
   addEventListener('pagehide', () => clearInterval(countdownTimer));
