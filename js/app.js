@@ -638,7 +638,7 @@
     cv: null, g: null, dpr: 1,
     balloons: [], sparks: [], snow: [], flares: [], meteors: [],
     lastAt: 0, nextMeteor: 0,
-    flareSprite: null, snowWhiteSprite: null, snowGoldSprite: null
+    flareSprite: null, snowWhiteSprite: null, snowGoldSprite: null, snowCrystalSprite: null
   };
 
   function makeGlowSprite(inner, mid) {
@@ -646,6 +646,25 @@
     const c = cv.getContext('2d'), gr = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     gr.addColorStop(0, inner); gr.addColorStop(0.32, mid); gr.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = gr; c.fillRect(0, 0, s, s);
+    return cv;
+  }
+
+  function makeCrystalSprite() {
+    const s = 48, h = s / 2, cv = document.createElement('canvas'); cv.width = cv.height = s;
+    const c = cv.getContext('2d');
+    const glow = c.createRadialGradient(h, h, 0, h, h, h);
+    glow.addColorStop(0, 'rgba(255,255,255,0.92)');
+    glow.addColorStop(0.35, 'rgba(220,238,255,0.38)');
+    glow.addColorStop(1, 'rgba(220,238,255,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, s, s);
+    c.strokeStyle = '#ffffff'; c.lineCap = 'round'; c.lineWidth = 1.6;
+    for (let i = 0; i < 6; i++) {
+      c.save(); c.translate(h, h); c.rotate((i * Math.PI) / 3);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -15);
+      c.moveTo(0, -8); c.lineTo(-4.5, -12);
+      c.moveTo(0, -8); c.lineTo(4.5, -12);
+      c.stroke(); c.restore();
+    }
     return cv;
   }
 
@@ -690,19 +709,22 @@
   }
 
   function makeSnowflake(randomY = true) {
-    const depth = R(0.45, 1.35);
-    const gold = Math.random() < 0.24;
+    const depth = R(0.5, 1.45);
+    const roll = Math.random();
+    const kind = roll < 0.25 ? 'gold' : roll < 0.52 ? 'crystal' : 'white';
     return {
       x: R(0, W),
-      y: randomY ? R(-16, H) : R(-28, -6),
-      size: (gold ? R(5.5, 11.5) : R(4, 10)) * depth,
-      vy: R(20, 50) * depth,
-      vx: R(-10, 14),
-      swayAmp: R(10, 28) * depth,
-      swayFreq: R(0.65, 1.45),
+      y: randomY ? R(-20, H) : R(-32, -8),
+      size: (kind === 'crystal' ? R(9, 17) : kind === 'gold' ? R(6.5, 13) : R(5.5, 12)) * depth,
+      vy: R(24, 58) * depth,
+      vx: R(-12, 16),
+      swayAmp: R(12, 32) * depth,
+      swayFreq: R(0.65, 1.5),
       phase: R(0, Math.PI * 2),
-      alpha: clamp((gold ? R(0.45, 0.88) : R(0.28, 0.78)) * depth, 0.2, 0.92),
-      gold
+      rot: R(0, Math.PI * 2),
+      vrot: kind === 'crystal' ? R(-1.1, 1.1) : 0,
+      alpha: clamp((kind === 'gold' ? R(0.55, 0.94) : R(0.45, 0.92)) * depth, 0.3, 0.96),
+      kind
     };
   }
 
@@ -742,10 +764,11 @@
   function initForeground() {
     fg.cv = $('fx-front'); fg.g = fg.cv.getContext('2d');
     fg.flareSprite = makeFlareSprite();
-    fg.snowWhiteSprite = makeGlowSprite('rgba(255,255,255,0.95)', 'rgba(218,232,255,0.45)');
-    fg.snowGoldSprite = makeGlowSprite('rgba(255,248,206,0.98)', 'rgba(255,212,78,0.48)');
+    fg.snowWhiteSprite = makeGlowSprite('rgba(255,255,255,0.98)', 'rgba(220,236,255,0.52)');
+    fg.snowGoldSprite = makeGlowSprite('rgba(255,248,206,0.98)', 'rgba(255,212,78,0.5)');
+    fg.snowCrystalSprite = makeCrystalSprite();
     fg.balloons = Array.from({ length: small ? 5 : 9 }, () => makeFgBalloon(true));
-    fg.snow = Array.from({ length: small ? 48 : 88 }, () => makeSnowflake(true));
+    fg.snow = Array.from({ length: small ? 90 : 165 }, () => makeSnowflake(true));
     fg.flares = Array.from({ length: small ? 8 : 14 }, makeStarFlare);
     fg.nextMeteor = performance.now() + 2400;
   }
@@ -798,17 +821,24 @@
     g.clearRect(0, 0, W, H);
     if (calm) return;
 
-    // 1. Continuous soft white & golden snowfall across every New Year screen
+    // 1. Rich layered white, rotating crystal & golden snowfall
     for (let i = 0; i < fg.snow.length; i++) {
       const s = fg.snow[i];
       s.y += s.vy * dt;
       s.x += (s.vx + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp) * dt;
-      if (s.y > H + 18) { s.y = -14; s.x = R(0, W); }
-      if (s.x < -18) s.x = W + 14;
-      else if (s.x > W + 18) s.x = -14;
+      if (s.y > H + 20) { s.y = -16; s.x = R(0, W); }
+      if (s.x < -20) s.x = W + 16;
+      else if (s.x > W + 20) s.x = -16;
       const half = s.size * 0.5;
       g.globalAlpha = s.alpha * (0.82 + 0.18 * Math.sin(t * 2.2 + s.phase));
-      g.drawImage(s.gold ? fg.snowGoldSprite : fg.snowWhiteSprite, s.x - half, s.y - half, s.size, s.size);
+      if (s.kind === 'crystal') {
+        s.rot += s.vrot * dt;
+        g.save(); g.translate(s.x, s.y); g.rotate(s.rot);
+        g.drawImage(fg.snowCrystalSprite, -half, -half, s.size, s.size);
+        g.restore();
+      } else {
+        g.drawImage(s.kind === 'gold' ? fg.snowGoldSprite : fg.snowWhiteSprite, s.x - half, s.y - half, s.size, s.size);
+      }
     }
 
     // 2. Twinkling golden star flares (sprite-stamped — fast on mobile)
