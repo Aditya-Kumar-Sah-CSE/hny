@@ -61,7 +61,7 @@
     indian: 'Indian Celebration'
   };
 
-  const AUTO_PLAYLIST = ['phonk', 'midnight', 'fairyGarden', 'newyear', 'hiphop', 'indian'];
+  const AUTO_PLAYLIST = ['newyear', 'phonk', 'midnight', 'fairyGarden', 'hiphop', 'indian'];
 
   const SFX_FILES = {
     recordScratch: 'assets/audio/sfx/record-scratch.mp3',
@@ -159,7 +159,7 @@
     ctx: null,
     sfxGain: null,
     musicEl: null,
-    currentTrack: 'phonk',
+    currentTrack: 'newyear',
     musicBad: false,
     hasInteracted: false,
     musicStarted: false,
@@ -173,7 +173,7 @@
   function setupMusicElement() {
     if (audio.musicEl) return audio.musicEl;
     const el = new Audio();
-    el.src = TRACKS[audio.currentTrack] || TRACKS.phonk;
+    el.src = TRACKS[audio.currentTrack] || TRACKS.newyear;
     el.loop = !autoMix;
     el.preload = 'metadata';
     el.volume = 0;
@@ -1059,7 +1059,7 @@
     if (tourRunCount > 1 && autoMix) {
       playNextTrack({ reason: 'repeat', fadeOutMs: 180, fadeInMs: 750 });
     } else if (!manualTrackLock && tourRunCount === 1) {
-      switchTrack('phonk', { auto: true, fadeOutMs: 120, fadeInMs: 650 });
+      switchTrack('newyear', { auto: true, fadeOutMs: 120, fadeInMs: 650 });
     }
     runStoryPhonk({ chain: true });
   }
