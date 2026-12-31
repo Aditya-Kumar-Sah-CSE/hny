@@ -22,7 +22,6 @@
   const SHARE_WISH =
     'Happy New Year 2027! No excuses, bigger dreams, unstoppable discipline, and golden wins ahead.';
 
-  // 12 pure motivational & celebratory 2027 wishes (zero comedy/joking)
   const WISHES = [
     DEFAULT_WISH,
     'No excuses. 2027 is YOUR year to rise.',
@@ -38,79 +37,42 @@
     '2027 belongs to the ones who never quit.'
   ];
 
-  const XMAS_WISHES = [
-    'May golden lights fill your home with peace, warmth, and strength.',
-    'Wishing you calm nights, bright mornings, and quiet gratitude.',
-    'May every hopeful wish beneath the Christmas star come true.',
-    'Here is to warmth, unity, and a luminous start to 2027.'
-  ];
-
-  const SANTA_GIFTS = [
-    '🎁 Gift 1: Unstoppable confidence & clarity for every bold step ahead.',
-    '🔥 Gift 2: Sharp focus, relentless consistency & big wins in 2027.',
-    '🌟 Gift 3: Good health, loyal company & golden peace of mind.',
-    '💛 Gift 4: Hard work turning into proud milestones all year long.'
-  ];
-
-  const BLESSINGS = {
-    love: 'May love surround you, calm your heart, and fill your home with warmth.',
-    success: 'May every disciplined effort blossom into proud milestones in 2027.',
-    joy: 'May golden skies, steady purpose, and quiet victory follow you everywhere.'
+  const PILLARS = {
+    focus: 'Protect your focus, honor your habits, and show up even on quiet days.',
+    growth: 'May every disciplined effort turn into proud milestones in 2027.',
+    peace: 'May clear vision, steady courage, and deep peace walk beside you all year.'
   };
 
-  // Verified local music tracks — Phonk Motivation starts tour #1; Auto Mix rotates on repeat
   const TRACKS = {
     phonk: 'assets/audio/phonk.mp3',
     midnight: 'assets/audio/midnight-sky.mp3',
     fairyGarden: 'assets/audio/fairy-garden.mp3',
-    jingleBells: 'assets/audio/jingle-bells.mp3',
     newyear: 'assets/audio/music.mp3',
     hiphop: 'assets/audio/hiphop.mp3',
-    indian: 'assets/audio/india.mp3',
-    santaMagic: 'assets/audio/santa-magic.mp3'
+    indian: 'assets/audio/india.mp3'
   };
 
   const TRACK_LABELS = {
     phonk: 'Phonk Motivation',
     midnight: 'Midnight Sky',
     fairyGarden: 'Fairy Garden',
-    jingleBells: 'Jingle Bells',
     newyear: 'Happy New Year Song',
     hiphop: 'Hip-Hop Motivation',
-    indian: 'Indian Celebration',
-    santaMagic: 'Christmas Chimes'
+    indian: 'Indian Celebration'
   };
 
-  const AUTO_PLAYLIST = [
-    'phonk',
-    'midnight',
-    'fairyGarden',
-    'jingleBells',
-    'newyear',
-    'hiphop',
-    'indian',
-    'santaMagic'
-  ];
+  const AUTO_PLAYLIST = ['phonk', 'midnight', 'fairyGarden', 'newyear', 'hiphop', 'indian'];
 
-  // Clean cinematic SFX only (zero laughing, horn, or goofy sounds)
   const SFX_FILES = {
-    xmasBell: 'assets/audio/sfx/xmas-bell.mp3',
-    sleighBells: 'assets/audio/sfx/sleigh-bells.mp3',
     recordScratch: 'assets/audio/sfx/record-scratch.mp3',
     impactBoom: 'assets/audio/sfx/impact-boom.mp3',
     whoosh: 'assets/audio/sfx/whoosh.mp3'
   };
 
-  // Yellow & gold celebration color palettes
   const GOLD_PALETTE = ['#fff9d6', '#ffe46b', '#ffd026', '#f5b83d', '#ffffff'];
   const CELEBRATION_PALETTE = ['#fff6c4', '#ffd84d', '#ffc12e', '#f7e6a8', '#ffffff', '#ff9b54'];
-
-  const SCREEN_ORDER = ['greet', 'xmas', 'santa', 'memories'];
-  const AUDIO_CONFIG = {
-    greetingBoost: 1.12,
-    surpriseBoost: 1.2,
-    maxAutoVolume: 0.85
-  };
+  const SCREEN_ORDER = ['greet', 'memories'];
+  const AUDIO_CONFIG = { greetingBoost: 1.12, surpriseBoost: 1.2, maxAutoVolume: 0.85 };
 
   let W = innerWidth;
   let H = innerHeight;
@@ -132,15 +94,12 @@
   let surpriseTimers = [];
   let surpriseActive = false;
   let wishIdx = 0;
-  let xmasWishIdx = 0;
   let wishSwapTimer = null;
   let lastTrailAt = 0;
   let lastShake = 0;
   let lastTapAt = 0;
   let motionBound = false;
   let greetingReady = false;
-  let treeGlowIdx = 0;
-  let giftIdx = 0;
   let manualTrackLock = false;
   let autoMix = true;
   let tourRunCount = 0;
@@ -168,7 +127,7 @@
     try { navigator.vibrate(ms); } catch {}
   };
 
-  const showNote = (text, ms = 4200) => {
+  const showNote = (text, ms = 3600) => {
     if (noteTimer) clearTimeout(noteTimer);
     $('note').textContent = text;
     if (ms > 0 && text) {
@@ -193,7 +152,7 @@
   }
 
   /* ==========================================================================
-     Audio Engine — Full Continuous Phonk Motivation (no laughing/funny audio)
+     Audio Engine with Auto Mix Rotation
      ========================================================================== */
 
   const audio = {
@@ -328,7 +287,7 @@
     fadeMusicTo(getDesiredMusicVolume(), fadeMs);
   }
 
-  function switchTrack(key, { auto = false, ignoreLock = false, fadeOutMs = 260, fadeInMs = 900, seekSec = 0 } = {}) {
+  function switchTrack(key, { auto = false, ignoreLock = false, fadeOutMs = 260, fadeInMs = 900 } = {}) {
     if (!TRACKS[key]) return;
     if (auto && !ignoreLock && manualTrackLock) return;
     if (key === audio.currentTrack && audio.musicEl && !audio.musicEl.paused) {
@@ -346,11 +305,6 @@
     const loadNext = () => {
       el.src = TRACKS[key];
       el.load();
-      if (seekSec > 0) {
-        const applySeek = () => { try { el.currentTime = seekSec; } catch {} };
-        if (el.readyState >= 1) applySeek();
-        else el.addEventListener('loadedmetadata', applySeek, { once: true });
-      }
       if (wasPlaying) {
         el.muted = false;
         audio.musicStarting = true;
@@ -393,7 +347,6 @@
     if (audio.sfxGain) {
       audio.sfxGain.gain.setTargetAtTime(clamp(+$('ev').value, 0, 1), audio.ctx.currentTime, 0.03);
     }
-
     const el = setupMusicElement();
     if (el && !audio.musicBad) {
       el.muted = false;
@@ -470,7 +423,7 @@
   }
 
   /* ==========================================================================
-     Painted Night Sky (unchanged visual identity)
+     Painted Night Sky (midnight blue, nebula glow, stars & skyline)
      ========================================================================== */
 
   function paintSky() {
@@ -478,10 +431,10 @@
     const bg = g.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#01020a'); bg.addColorStop(0.75, '#0a1435'); bg.addColorStop(1, '#3a2440');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 36; i++) {
       const x = R(0, w), y = h * 0.45 - (x / w) * h * 0.3 + R(-90, 90), r = R(60, 180);
       const n = g.createRadialGradient(x, y, 0, x, y, r);
-      n.addColorStop(0, pick(['#4b3a9c18', '#1f6a9c14', '#c9932212'])); n.addColorStop(1, '#0000');
+      n.addColorStop(0, pick(['#4b3a9c18', '#1f6a9c14', '#c9932214'])); n.addColorStop(1, '#0000');
       g.fillStyle = n; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     for (let i = 0; i < (w * h) / 1450; i++) {
@@ -503,7 +456,7 @@
      Background WebGL Scene (balloons, confetti, stars & golden fireworks)
      ========================================================================== */
 
-  const MAX = small ? 3500 : 9000;
+  const MAX = small ? 3200 : 8000;
   const P = new Array(MAX);
   let ren, scene, cam, geo, pos, col, conf, stars;
   const balloons = [], flakes = [];
@@ -525,7 +478,7 @@
     const pts = new T.Points(geo, new T.PointsMaterial({ map, size: 0.21, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
     pts.frustumCulled = false; scene.add(pts);
     const sg = new T.BufferGeometry(), sp = [];
-    for (let i = 0; i < 140; i++) sp.push(R(-25, 25), R(-4, 12), -12);
+    for (let i = 0; i < 130; i++) sp.push(R(-25, 25), R(-4, 12), -12);
     sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
     stars = new T.Points(sg, new T.PointsMaterial({ map, size: 0.24, color: 0xffe9a3, transparent: true, depthWrite: false }));
     scene.add(stars);
@@ -541,12 +494,12 @@
     scene.add(sun, new T.AmbientLight(0x404060));
     const foil = (c, o = 1) => new T.MeshStandardMaterial({ color: c, metalness: 1, roughness: 0.18, transparent: o < 1, opacity: o });
     const mats = [foil(0xffc65c), foil(0xdfe6f2), foil(0xf1d9b0), foil(0xbfd8ff, 0.35)];
-    const ball = new T.SphereGeometry(0.55, 32, 32); ball.scale(1, 1.25, 1);
-    const knot = new T.ConeGeometry(0.09, 0.14, 12);
-    const line = new T.BufferGeometry().setFromPoints(new T.CatmullRomCurve3([[0, -0.7, 0], [0.12, -1.3, 0], [-0.1, -1.9, 0], [0.05, -2.6, 0]].map((a) => new T.Vector3(...a))).getPoints(20));
+    const ball = new T.SphereGeometry(0.55, 24, 24); ball.scale(1, 1.25, 1);
+    const knot = new T.ConeGeometry(0.09, 0.14, 10);
+    const line = new T.BufferGeometry().setFromPoints(new T.CatmullRomCurve3([[0, -0.7, 0], [0.12, -1.3, 0], [-0.1, -1.9, 0], [0.05, -2.6, 0]].map((a) => new T.Vector3(...a))).getPoints(16));
     const lm = new T.LineBasicMaterial({ color: 0xcbb98a, transparent: true, opacity: 0.5 });
     const addBalloon = (o, x, y) => { o.position.set(x, y, R(-2, 0.5)); o.add(new T.Line(line, lm)); o.userData = { x, v: R(0.004, 0.012), p: R(0, 6), push: 0 }; scene.add(o); balloons.push(o); };
-    for (let i = 0, n = small ? 12 : 28; i < n; i++) {
+    for (let i = 0, n = small ? 10 : 24; i < n; i++) {
       const g = new T.Group(), m = mats[i % 4];
       g.add(new T.Mesh(ball, m)); const k = new T.Mesh(knot, m); k.position.y = -0.73; g.add(k);
       g.scale.setScalar(R(0.55, 1.05)); addBalloon(g, (i % 2 ? 1 : -1) * R(0.55, 1), R(-9, 9));
@@ -559,12 +512,12 @@
     [...'2027'].forEach((n, i) => {
       const g = new T.Group(), v = shapes[n].map((a) => new T.Vector3(a[0], a[1], 0));
       v.forEach((a, j) => {
-        const s = new T.Mesh(new T.SphereGeometry(0.17, 16, 16), mats[0]); s.position.copy(a); g.add(s);
-        if (j) g.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(v[j - 1], a), 1, 0.17, 16), mats[0]));
+        const s = new T.Mesh(new T.SphereGeometry(0.17, 14, 14), mats[0]); s.position.copy(a); g.add(s);
+        if (j) g.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(v[j - 1], a), 1, 0.17, 12), mats[0]));
       });
       g.scale.setScalar(0.6); g.userData.num = true; addBalloon(g, (i < 2 ? -1 : 1) * (i % 2 ? 0.62 : 0.88), -4 + i * 2);
     });
-    const N = small ? 120 : 320;
+    const N = small ? 110 : 280;
     conf = new T.InstancedMesh(new T.PlaneGeometry(0.09, 0.16), new T.MeshBasicMaterial({ side: T.DoubleSide }), N);
     conf.frustumCulled = false;
     for (let i = 0; i < N; i++) {
@@ -575,21 +528,80 @@
   }
 
   /* ==========================================================================
-     Foreground Canvas (#fx-front):
-     Yellow/Gold Star Flares + Golden Shooting Stars + Balloons + Crackers + Snow
+     Lightweight Foreground Canvas (#fx-front):
+     Pre-rendered sprites, zero shadowBlur, in-place array compaction,
+     continuous layered white & golden snowfall + flares + balloons + crackers
      ========================================================================== */
 
-  const fg = { cv: null, g: null, dpr: 1, balloons: [], sparks: [], snow: [], flares: [], meteors: [], lastAt: 0, nextMeteor: 0 };
+  const fg = {
+    cv: null, g: null, dpr: 1,
+    balloons: [], sparks: [], snow: [], flares: [], meteors: [],
+    lastAt: 0, nextMeteor: 0,
+    flareSprite: null, snowWhiteSprite: null, snowGoldSprite: null
+  };
+
+  function makeGlowSprite(inner, mid) {
+    const s = 48, cv = document.createElement('canvas'); cv.width = cv.height = s;
+    const c = cv.getContext('2d'), gr = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, inner); gr.addColorStop(0.32, mid); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, s, s);
+    return cv;
+  }
+
+  function makeFlareSprite() {
+    const s = 96, h = s / 2, cv = document.createElement('canvas'); cv.width = cv.height = s;
+    const c = cv.getContext('2d');
+    const halo = c.createRadialGradient(h, h, 0, h, h, h * 0.72);
+    halo.addColorStop(0, '#fffce8');
+    halo.addColorStop(0.18, 'rgba(255,222,96,0.9)');
+    halo.addColorStop(0.5, 'rgba(255,204,54,0.2)');
+    halo.addColorStop(1, 'rgba(255,196,40,0)');
+    c.fillStyle = halo; c.beginPath(); c.arc(h, h, h * 0.72, 0, Math.PI * 2); c.fill();
+
+    const hg = c.createLinearGradient(0, h, s, h);
+    hg.addColorStop(0, 'rgba(255,224,96,0)'); hg.addColorStop(0.46, '#ffe066'); hg.addColorStop(0.5, '#fff');
+    hg.addColorStop(0.54, '#ffe066'); hg.addColorStop(1, 'rgba(255,224,96,0)');
+    c.fillStyle = hg; c.fillRect(0, h - 1.2, s, 2.4);
+
+    const vg = c.createLinearGradient(h, 8, h, s - 8);
+    vg.addColorStop(0, 'rgba(255,224,96,0)'); vg.addColorStop(0.46, '#ffe066'); vg.addColorStop(0.5, '#fff');
+    vg.addColorStop(0.54, '#ffe066'); vg.addColorStop(1, 'rgba(255,224,96,0)');
+    c.fillStyle = vg; c.fillRect(h - 1.1, 8, 2.2, s - 16);
+
+    const r = s * 0.2;
+    c.fillStyle = '#fffbe8'; c.beginPath();
+    c.moveTo(h, h - r); c.lineTo(h + r * 0.24, h - r * 0.24); c.lineTo(h + r, h); c.lineTo(h + r * 0.24, h + r * 0.24);
+    c.lineTo(h, h + r); c.lineTo(h - r * 0.24, h + r * 0.24); c.lineTo(h - r, h); c.lineTo(h - r * 0.24, h - r * 0.24);
+    c.closePath(); c.fill();
+    return cv;
+  }
 
   function makeFgBalloon(randomY = false) {
     const edgeMode = Math.random() < 0.86;
     const x = edgeMode ? (Math.random() < 0.5 ? R(0.03, 0.2) * W : R(0.8, 0.97) * W) : R(0.22, 0.78) * W;
     const kind = pick(['gold', 'gold', 'gold', 'glass', 'champagne']);
-    const r = small ? R(13, 21) : R(18, 32);
+    const r = small ? R(13, 21) : R(18, 30);
     return {
       x, y: randomY ? R(H * 0.1, H * 1.15) : H + r * 2.2 + R(10, 120),
-      r, vy: R(20, 48) * (party ? 1.25 : 0.9), phase: R(0, Math.PI * 2), sway: R(8, 22), kind,
-      alpha: kind === 'glass' ? R(0.32, 0.52) : edgeMode ? R(0.62, 0.84) : R(0.22, 0.36)
+      r, vy: R(20, 46) * (party ? 1.22 : 0.9), phase: R(0, Math.PI * 2), sway: R(8, 22), kind,
+      alpha: kind === 'glass' ? R(0.3, 0.5) : edgeMode ? R(0.6, 0.82) : R(0.2, 0.34)
+    };
+  }
+
+  function makeSnowflake(randomY = true) {
+    const depth = R(0.45, 1.35);
+    const gold = Math.random() < 0.24;
+    return {
+      x: R(0, W),
+      y: randomY ? R(-16, H) : R(-28, -6),
+      size: (gold ? R(5.5, 11.5) : R(4, 10)) * depth,
+      vy: R(20, 50) * depth,
+      vx: R(-10, 14),
+      swayAmp: R(10, 28) * depth,
+      swayFreq: R(0.65, 1.45),
+      phase: R(0, Math.PI * 2),
+      alpha: clamp((gold ? R(0.45, 0.88) : R(0.28, 0.78)) * depth, 0.2, 0.92),
+      gold
     };
   }
 
@@ -597,11 +609,10 @@
     return {
       x: R(0.04, 0.96) * W,
       y: R(0.06, 0.86) * H,
-      size: small ? R(11, 24) : R(15, 34),
+      size: small ? R(22, 46) : R(30, 64),
       phase: R(0, Math.PI * 2),
-      speed: R(0.75, 1.9),
-      drift: R(-8, 8),
-      color: pick(['#fff3a8', '#ffe04d', '#ffcb33', '#fffaeb'])
+      speed: R(0.75, 1.8),
+      drift: R(-8, 8)
     };
   }
 
@@ -609,41 +620,33 @@
     const startX = R(W * 0.12, W * 0.88);
     const dir = startX > W * 0.5 ? -1 : 1;
     fg.meteors.push({
-      x: startX,
-      y: R(-10, H * 0.22),
-      vx: dir * R(360, 560),
-      vy: R(190, 310),
-      life: R(0.55, 0.95),
-      max: 0.95,
-      len: small ? R(65, 110) : R(110, 185)
+      x: startX, y: R(-10, H * 0.22), vx: dir * R(360, 540), vy: R(190, 300),
+      life: R(0.55, 0.95), len: small ? R(65, 108) : R(110, 180)
     });
   }
 
   function triggerGoldFlareBurst(cx, cy, count = 8) {
     if (calm || !fg.g) return;
     for (let i = 0; i < count; i++) {
-      const a = R(0, Math.PI * 2), dist = R(30, small ? 130 : 210);
+      const a = R(0, Math.PI * 2), dist = R(28, small ? 120 : 195);
       fg.sparks.push({
-        x: cx + Math.cos(a) * dist * 0.25,
-        y: cy + Math.sin(a) * dist * 0.25,
-        vx: Math.cos(a) * R(70, 210),
-        vy: Math.sin(a) * R(70, 210),
-        life: R(0.75, 1.4),
-        size: R(5, 10),
-        color: pick(GOLD_PALETTE),
-        rot: R(0, 6.28),
-        vrot: R(-3, 3),
-        shape: 'flare'
+        x: cx + Math.cos(a) * dist * 0.25, y: cy + Math.sin(a) * dist * 0.25,
+        vx: Math.cos(a) * R(70, 200), vy: Math.sin(a) * R(70, 200),
+        life: R(0.75, 1.35), size: R(16, 30), color: pick(GOLD_PALETTE),
+        rot: R(0, 6.28), vrot: R(-3, 3), shape: 'flare'
       });
     }
   }
 
   function initForeground() {
     fg.cv = $('fx-front'); fg.g = fg.cv.getContext('2d');
-    fg.balloons = Array.from({ length: small ? 6 : 10 }, () => makeFgBalloon(true));
-    fg.snow = Array.from({ length: small ? 36 : 70 }, () => ({ x: R(0, W), y: R(0, H), r: R(1.1, 3.1), vy: R(22, 58), vx: R(-10, 14), phase: R(0, 6.28), alpha: R(0.32, 0.85) }));
-    fg.flares = Array.from({ length: small ? 9 : 16 }, makeStarFlare);
-    fg.nextMeteor = performance.now() + 2600;
+    fg.flareSprite = makeFlareSprite();
+    fg.snowWhiteSprite = makeGlowSprite('rgba(255,255,255,0.95)', 'rgba(218,232,255,0.45)');
+    fg.snowGoldSprite = makeGlowSprite('rgba(255,248,206,0.98)', 'rgba(255,212,78,0.48)');
+    fg.balloons = Array.from({ length: small ? 5 : 9 }, () => makeFgBalloon(true));
+    fg.snow = Array.from({ length: small ? 48 : 88 }, () => makeSnowflake(true));
+    fg.flares = Array.from({ length: small ? 8 : 14 }, makeStarFlare);
+    fg.nextMeteor = performance.now() + 2400;
   }
 
   function resizeForeground() {
@@ -651,126 +654,99 @@
     fg.dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
     fg.cv.width = Math.floor(W * fg.dpr); fg.cv.height = Math.floor(H * fg.dpr);
     fg.g.setTransform(fg.dpr, 0, 0, fg.dpr, 0, 0);
-    fg.flares.forEach((f) => { f.x = clamp(f.x, 12, W - 12); f.y = clamp(f.y, 12, H - 12); });
+    for (let i = 0; i < fg.flares.length; i++) {
+      fg.flares[i].x = clamp(fg.flares[i].x, 12, W - 12);
+      fg.flares[i].y = clamp(fg.flares[i].y, 12, H - 12);
+    }
   }
 
-  function fgCrackerBurst(cx, cy, count = 26, palette = CELEBRATION_PALETTE) {
+  function fgCrackerBurst(cx, cy, count = 24, palette = CELEBRATION_PALETTE) {
     if (calm || !fg.g) return;
-    const cap = small ? 170 : 300;
+    const cap = small ? 140 : 250;
     if (fg.sparks.length > cap) fg.sparks.splice(0, fg.sparks.length - cap);
     for (let i = 0; i < count; i++) {
-      const a = R(0, Math.PI * 2), sp = R(55, small ? 200 : 270);
+      const a = R(0, Math.PI * 2), sp = R(55, small ? 190 : 260);
       const roll = Math.random();
-      const shape = roll < 0.22 ? 'flare' : roll < 0.48 ? 'star' : roll < 0.7 ? 'conf' : 'dot';
+      const shape = roll < 0.2 ? 'flare' : roll < 0.45 ? 'star' : roll < 0.7 ? 'conf' : 'dot';
       fg.sparks.push({
         x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - R(18, 85),
-        life: R(0.65, 1.45), size: shape === 'flare' ? R(5, 9) : shape === 'conf' ? R(4, 7) : R(1.8, 3.8),
+        life: R(0.65, 1.4), size: shape === 'flare' ? R(18, 32) : shape === 'conf' ? R(4, 7) : R(2, 4),
         color: pick(palette), rot: R(0, 6.28), vrot: R(-6, 6), shape
       });
     }
   }
 
-  /* Crisp yellow/gold 4-point star flare with soft bloom & anamorphic rays */
-  function drawStarFlare(g, x, y, size, alpha, color, rot = 0) {
-    if (alpha <= 0.02) return;
-    g.save();
-    g.globalAlpha = alpha;
-    g.translate(x, y);
-    g.rotate(rot);
-
-    // Warm golden halo
-    const bloom = g.createRadialGradient(0, 0, 0, 0, 0, size * 1.15);
-    bloom.addColorStop(0, '#fffce6');
-    bloom.addColorStop(0.18, color);
-    bloom.addColorStop(0.5, 'rgba(255, 208, 64, 0.22)');
-    bloom.addColorStop(1, 'rgba(255, 200, 40, 0)');
-    g.fillStyle = bloom;
-    g.beginPath(); g.arc(0, 0, size * 1.15, 0, Math.PI * 2); g.fill();
-
-    // Long horizontal + vertical gold flare rays
-    const rayLen = size * 1.85;
-    const hGrad = g.createLinearGradient(-rayLen, 0, rayLen, 0);
-    hGrad.addColorStop(0, 'rgba(255, 224, 96, 0)');
-    hGrad.addColorStop(0.45, color);
-    hGrad.addColorStop(0.5, '#ffffff');
-    hGrad.addColorStop(0.55, color);
-    hGrad.addColorStop(1, 'rgba(255, 224, 96, 0)');
-    g.fillStyle = hGrad;
-    g.fillRect(-rayLen, -0.9, rayLen * 2, 1.8);
-
-    const vGrad = g.createLinearGradient(0, -size * 1.35, 0, size * 1.35);
-    vGrad.addColorStop(0, 'rgba(255, 224, 96, 0)');
-    vGrad.addColorStop(0.45, color);
-    vGrad.addColorStop(0.5, '#ffffff');
-    vGrad.addColorStop(0.55, color);
-    vGrad.addColorStop(1, 'rgba(255, 224, 96, 0)');
-    g.fillStyle = vGrad;
-    g.fillRect(-0.8, -size * 1.35, 1.6, size * 2.7);
-
-    // Crisp 4-point diamond star core
-    const s = size * 0.48;
-    g.fillStyle = '#fffbe8';
-    g.beginPath();
-    g.moveTo(0, -s); g.lineTo(s * 0.24, -s * 0.24); g.lineTo(s, 0); g.lineTo(s * 0.24, s * 0.24);
-    g.lineTo(0, s); g.lineTo(-s * 0.24, s * 0.24); g.lineTo(-s, 0); g.lineTo(-s * 0.24, -s * 0.24);
-    g.closePath(); g.fill();
-    g.restore();
-  }
-
   function drawFgBalloon(g, b, t) {
     const sx = b.x + Math.sin(t * 0.9 + b.phase) * b.sway, rx = b.r, ry = b.r * 1.24;
     g.save(); g.globalAlpha = b.alpha; g.translate(sx, b.y); g.rotate(Math.sin(t * 0.7 + b.phase) * 0.08);
-    g.strokeStyle = 'rgba(235, 210, 152, 0.45)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, ry + 2); g.bezierCurveTo(Math.sin(t * 1.6 + b.phase) * 8, ry + 26, -Math.sin(t * 1.2 + b.phase) * 10, ry + 52, 4, ry + 84); g.stroke();
+    g.strokeStyle = 'rgba(235, 210, 152, 0.42)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, ry + 2); g.bezierCurveTo(Math.sin(t * 1.6 + b.phase) * 8, ry + 26, -Math.sin(t * 1.2 + b.phase) * 10, ry + 52, 4, ry + 80); g.stroke();
     const grad = g.createRadialGradient(-rx * 0.32, -ry * 0.34, rx * 0.1, 0, 0, ry * 1.05);
     if (b.kind === 'gold') { grad.addColorStop(0, '#fff9d6'); grad.addColorStop(0.28, '#ffd351'); grad.addColorStop(0.7, '#ad721a'); grad.addColorStop(1, '#4a2d06'); }
     else if (b.kind === 'champagne') { grad.addColorStop(0, '#fffdf4'); grad.addColorStop(0.32, '#f4ddb0'); grad.addColorStop(0.75, '#a88959'); grad.addColorStop(1, '#463520'); }
     else { grad.addColorStop(0, 'rgba(255,255,255,0.75)'); grad.addColorStop(0.4, 'rgba(210,226,255,0.28)'); grad.addColorStop(0.85, 'rgba(130,160,215,0.16)'); grad.addColorStop(1, 'rgba(40,60,110,0.38)'); }
     g.fillStyle = grad; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.moveTo(-4, ry + 5); g.lineTo(4, ry + 5); g.lineTo(0, ry - 1); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255, 255, 255, 0.6)'; g.beginPath(); g.ellipse(-rx * 0.34, -ry * 0.34, rx * 0.2, ry * 0.32, 0.45, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255, 255, 255, 0.58)'; g.beginPath(); g.ellipse(-rx * 0.34, -ry * 0.34, rx * 0.2, ry * 0.32, 0.45, 0, Math.PI * 2); g.fill();
     g.restore();
   }
 
   function renderForeground(ms) {
     const g = fg.g; if (!g) return;
     const dt = Math.min(0.05, fg.lastAt ? (ms - fg.lastAt) / 1000 : 0.016); fg.lastAt = ms; const t = ms / 1000;
-    g.clearRect(0, 0, W, H); if (calm) return;
+    g.clearRect(0, 0, W, H);
+    if (calm) return;
 
-    // 1. Ambient twinkling yellow/gold star flares across all celebrations
+    // 1. Continuous soft white & golden snowfall across every New Year screen
+    for (let i = 0; i < fg.snow.length; i++) {
+      const s = fg.snow[i];
+      s.y += s.vy * dt;
+      s.x += (s.vx + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp) * dt;
+      if (s.y > H + 18) { s.y = -14; s.x = R(0, W); }
+      if (s.x < -18) s.x = W + 14;
+      else if (s.x > W + 18) s.x = -14;
+      const half = s.size * 0.5;
+      g.globalAlpha = s.alpha * (0.82 + 0.18 * Math.sin(t * 2.2 + s.phase));
+      g.drawImage(s.gold ? fg.snowGoldSprite : fg.snowWhiteSprite, s.x - half, s.y - half, s.size, s.size);
+    }
+
+    // 2. Twinkling golden star flares (sprite-stamped — fast on mobile)
+    const flareBoost = surpriseActive ? 1.15 : party ? 0.92 : 0.7;
     for (let i = 0; i < fg.flares.length; i++) {
       const f = fg.flares[i];
-      const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * f.speed + f.phase), 2.4);
-      const boost = surpriseActive ? 1.28 : party ? 1.0 : 0.72;
-      drawStarFlare(g, f.x + Math.sin(t * 0.4 + f.phase) * f.drift, f.y, f.size * (0.65 + pulse * 0.65), pulse * 0.85 * boost, f.color, Math.sin(t * 0.3 + f.phase) * 0.08);
+      const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * f.speed + f.phase), 2.5);
+      const a = pulse * flareBoost;
+      if (a <= 0.03) continue;
+      const sz = f.size * (0.65 + pulse * 0.55), half = sz * 0.5;
+      g.globalAlpha = clamp(a, 0, 1);
+      g.drawImage(fg.flareSprite, f.x + Math.sin(t * 0.4 + f.phase) * f.drift - half, f.y - half, sz, sz);
     }
+    g.globalAlpha = 1;
 
-    // 2. Occasional golden shooting star streaks
+    // 3. Occasional golden shooting stars (in-place compaction)
     if (ms > fg.nextMeteor) {
       spawnGoldenMeteor();
-      fg.nextMeteor = ms + R(surpriseActive ? 1800 : 3600, surpriseActive ? 3400 : 6200);
+      fg.nextMeteor = ms + R(surpriseActive ? 1800 : 3800, surpriseActive ? 3400 : 6500);
     }
-    if (fg.meteors.length) {
-      const kept = [];
-      for (let i = 0; i < fg.meteors.length; i++) {
-        const m = fg.meteors[i];
-        m.life -= dt; if (m.life <= 0) continue;
-        m.x += m.vx * dt; m.y += m.vy * dt;
-        const mag = Math.hypot(m.vx, m.vy), ux = m.vx / mag, uy = m.vy / mag;
-        const a = clamp(m.life / 0.35, 0, 1);
-        const tailGrad = g.createLinearGradient(m.x, m.y, m.x - ux * m.len, m.y - uy * m.len);
-        tailGrad.addColorStop(0, `rgba(255, 248, 200, ${a})`);
-        tailGrad.addColorStop(0.35, `rgba(255, 208, 66, ${a * 0.65})`);
-        tailGrad.addColorStop(1, 'rgba(255, 195, 40, 0)');
-        g.strokeStyle = tailGrad; g.lineWidth = 2.4; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - ux * m.len, m.y - uy * m.len); g.stroke();
-        drawStarFlare(g, m.x, m.y, 12, a, '#ffe26a', 0);
-        kept.push(m);
-      }
-      fg.meteors = kept;
+    let mw = 0;
+    for (let i = 0; i < fg.meteors.length; i++) {
+      const m = fg.meteors[i];
+      m.life -= dt; if (m.life <= 0) continue;
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      const mag = Math.hypot(m.vx, m.vy), ux = m.vx / mag, uy = m.vy / mag;
+      const a = clamp(m.life / 0.35, 0, 1);
+      const tailGrad = g.createLinearGradient(m.x, m.y, m.x - ux * m.len, m.y - uy * m.len);
+      tailGrad.addColorStop(0, `rgba(255, 248, 200, ${a})`);
+      tailGrad.addColorStop(0.35, `rgba(255, 208, 66, ${a * 0.65})`);
+      tailGrad.addColorStop(1, 'rgba(255, 195, 40, 0)');
+      g.strokeStyle = tailGrad; g.lineWidth = 2.2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - ux * m.len, m.y - uy * m.len); g.stroke();
+      g.globalAlpha = a; g.drawImage(fg.flareSprite, m.x - 14, m.y - 14, 28, 28); g.globalAlpha = 1;
+      fg.meteors[mw++] = m;
     }
+    fg.meteors.length = mw;
 
-    // 3. Foreground glossy golden balloons
+    // 4. Foreground glossy balloons
     const showMax = activeScreen === 'intro' ? Math.min(4, fg.balloons.length) : fg.balloons.length;
     for (let i = 0; i < showMax; i++) {
       const b = fg.balloons[i]; b.y -= b.vy * dt;
@@ -778,43 +754,34 @@
       drawFgBalloon(g, fg.balloons[i], t);
     }
 
-    // 4. Snow on Christmas screens
-    if (activeScreen === 'xmas' || activeScreen === 'santa' || activeScreen === 'storyXmas') {
-      g.fillStyle = '#fff9eb';
-      for (let i = 0; i < fg.snow.length; i++) {
-        const s = fg.snow[i]; s.y += s.vy * dt; s.x += (s.vx + Math.sin(t * 1.4 + s.phase) * 16) * dt;
-        if (s.y > H + 8) { s.y = -8; s.x = R(0, W); }
-        if (s.x < -8) s.x = W + 8; if (s.x > W + 8) s.x = -8;
-        g.globalAlpha = s.alpha; g.beginPath(); g.arc(s.x, s.y, s.r, 0, Math.PI * 2); g.fill();
-      }
-      g.globalAlpha = 1;
-    }
-
-    // 5. Foreground golden crackers, star flares & confetti
-    if (fg.sparks.length) {
-      const alive = [];
-      for (let i = 0; i < fg.sparks.length; i++) {
-        const p = fg.sparks[i]; p.life -= dt; if (p.life <= 0) continue;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.965;
-        p.vy = p.vy * 0.965 + (p.shape === 'flare' ? 95 : 195) * dt;
-        p.rot += p.vrot * dt;
-        const a = clamp(p.life / 0.55, 0, 1);
-        if (p.shape === 'flare') {
-          drawStarFlare(g, p.x, p.y, p.size * 1.45, a, p.color, p.rot);
-        } else {
-          g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.fillStyle = p.color;
-          if (p.shape === 'conf') { g.rotate(p.rot); g.fillRect(-p.size * 0.7, -p.size * 0.38, p.size * 1.4, p.size * 0.76); }
-          else if (p.shape === 'star') {
-            g.rotate(p.rot); const s = p.size * 1.45;
-            g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.28, -s * 0.28); g.lineTo(s, 0); g.lineTo(s * 0.28, s * 0.28);
-            g.lineTo(0, s); g.lineTo(-s * 0.28, s * 0.28); g.lineTo(-s, 0); g.lineTo(-s * 0.28, -s * 0.28); g.closePath(); g.fill();
-          } else { g.shadowColor = p.color; g.shadowBlur = 10; g.beginPath(); g.arc(0, 0, p.size, 0, Math.PI * 2); g.fill(); }
-          g.restore();
+    // 5. Foreground golden crackers & confetti (in-place compaction, zero shadowBlur)
+    let sw = 0;
+    for (let i = 0; i < fg.sparks.length; i++) {
+      const p = fg.sparks[i]; p.life -= dt; if (p.life <= 0) continue;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.965;
+      p.vy = p.vy * 0.965 + (p.shape === 'flare' ? 95 : 190) * dt;
+      p.rot += p.vrot * dt;
+      const a = clamp(p.life / 0.55, 0, 1);
+      g.globalAlpha = a;
+      if (p.shape === 'flare') {
+        const half = p.size * 0.5;
+        g.drawImage(fg.flareSprite, p.x - half, p.y - half, p.size, p.size);
+      } else if (p.shape === 'dot') {
+        g.fillStyle = p.color; g.beginPath(); g.arc(p.x, p.y, p.size, 0, Math.PI * 2); g.fill();
+      } else {
+        g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.color;
+        if (p.shape === 'conf') g.fillRect(-p.size * 0.7, -p.size * 0.38, p.size * 1.4, p.size * 0.76);
+        else {
+          const s = p.size * 1.45;
+          g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.28, -s * 0.28); g.lineTo(s, 0); g.lineTo(s * 0.28, s * 0.28);
+          g.lineTo(0, s); g.lineTo(-s * 0.28, s * 0.28); g.lineTo(-s, 0); g.lineTo(-s * 0.28, -s * 0.28); g.closePath(); g.fill();
         }
-        alive.push(p);
+        g.restore();
       }
-      fg.sparks = alive;
+      fg.sparks[sw++] = p;
     }
+    fg.sparks.length = sw;
+    g.globalAlpha = 1;
   }
 
   function fit() {
@@ -843,15 +810,13 @@
 
   function explode(x, y, type = pick(['chrys', 'willow', 'ring', 'glitter', 'peony', 'multi']), gainMul = 1) {
     playSfx('boom', gainMul);
-    if (!calm && Math.random() < 0.65) {
+    if (!calm && Math.random() < 0.6) {
       const pt = worldToClient(x, y);
-      if (pt.x > 0 && pt.x < W && pt.y > 0 && pt.y < H) {
-        fgCrackerBurst(pt.x, pt.y, small ? 14 : 22, CELEBRATION_PALETTE);
-      }
+      if (pt.x > 0 && pt.x < W && pt.y > 0 && pt.y < H) fgCrackerBurst(pt.x, pt.y, small ? 12 : 20, CELEBRATION_PALETTE);
     }
     if (!ren) return;
-    const hue = type === 'willow' || type === 'glitter' || Math.random() < 0.55 ? 0.12 : Math.random();
-    const n = small ? 110 : 260, tilt = R(0.3, 1.2);
+    const hue = type === 'willow' || type === 'glitter' || Math.random() < 0.58 ? 0.12 : Math.random();
+    const n = small ? 96 : 220, tilt = R(0.3, 1.2);
     for (let i = 0; i < n; i++) {
       const a = R(0, 6.283), u = R(-1, 1), q = Math.sqrt(1 - u * u), s = type === 'peony' ? R(0.05, 0.11) : R(0.09, 0.12);
       let vx = Math.cos(a) * q * s, vy = u * s, vz = Math.sin(a) * q * s;
@@ -906,32 +871,29 @@
     renderForeground(ms);
     if (!ren) return;
     const t = ms / 1000;
-    if (rockets.length) {
-      const next = [];
-      for (let i = 0; i < rockets.length; i++) {
-        const r = rockets[i]; r.y += r.vy;
-        for (let k = 0; k < 2; k++) spark(r.x + R(-0.03, 0.03), r.y - R(0, 0.2), 0, 0, -0.01, 0, new THREE.Color(0xffd45c), 22);
-        if (--r.f > 0) next.push(r);
-        else { explode(r.x, r.y, r.type, r.gainMul); if (r.onExplode) r.onExplode(); }
-      }
-      rockets = next;
+    let rw = 0;
+    for (let i = 0; i < rockets.length; i++) {
+      const r = rockets[i]; r.y += r.vy;
+      for (let k = 0; k < 2; k++) spark(r.x + R(-0.03, 0.03), r.y - R(0, 0.2), 0, 0, -0.01, 0, new THREE.Color(0xffd45c), 22);
+      if (--r.f > 0) rockets[rw++] = r;
+      else { explode(r.x, r.y, r.type, r.gainMul); if (r.onExplode) r.onExplode(); }
     }
-    const extra = [];
+    rockets.length = rw;
+
     for (let i = 0; i < MAX; i++) {
       const p = P[i]; if (!p || p.life <= 0) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; continue; }
       p.life--;
       if (p.tx !== undefined) { const k = p.life > 50 ? 0.08 : 0; p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; if (!k) p.y -= 0.008; }
-      else { p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vx *= p.drag; p.vy = p.vy * p.drag - p.g; p.vz *= p.drag; if (p.trail && p.life % 4 === 0) extra.push(p); }
+      else { p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vx *= p.drag; p.vy = p.vy * p.drag - p.g; p.vz *= p.drag; if (p.trail && p.life % 4 === 0) spark(p.x, p.y, p.z, 0, 0, 0, p.c, 16); }
       const b = Math.min(1, p.life / (p.max * 0.5)) * (p.flick && Math.random() < 0.4 ? 0.15 : 1);
       pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
       col[i * 3] = p.c.r * b; col[i * 3 + 1] = p.c.g * b; col[i * 3 + 2] = p.c.b * b;
     }
-    for (let i = 0; i < extra.length; i++) { const p = extra[i]; spark(p.x, p.y, p.z, 0, 0, 0, p.c, 16); }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
     if (!calm) {
       stars.material.opacity = clamp(0.65 + Math.sin(t * 2.6) * 0.3 + (countIntensity - 1) * 0.25, 0.35, 1);
       for (let i = 0; i < balloons.length; i++) {
-        const o = balloons[i], u = o.userData; o.position.y += u.v * (party ? 2.2 : 1) * countIntensity;
+        const o = balloons[i], u = o.userData; o.position.y += u.v * (party ? 2.1 : 1) * countIntensity;
         if (o.position.y > 9) { o.position.y = -9; o.visible = true; }
         const sx = u.x * Math.max(HW - 0.7, 2.2);
         if (Math.hypot(sx - mx * HW * 2, o.position.y + my * HH * 2) < 1.6) u.push += Math.sign(sx - mx * HW * 2) * 0.02;
@@ -956,7 +918,7 @@
   }
 
   /* ==========================================================================
-     Typography & Bulb Builders
+     Typography Builders
      ========================================================================== */
 
   function buildHeadingSpans() {
@@ -996,24 +958,7 @@
     const comma = document.createElement('span'); comma.className = 'name-comma'; comma.textContent = ',';
     comma.style.setProperty('--ni', String(chars.length)); comma.setAttribute('aria-hidden', 'true'); frag.appendChild(comma);
     dear.appendChild(frag);
-    $('xmasName').textContent = `for ${formatted}`;
-    $('memTitle').textContent = `Celebrating 2027, ${formatted}`;
-  }
-
-  function buildTreeBulbs() {
-    const wrap = $('treeBulbs'); wrap.textContent = '';
-    [
-      [50, 14, '#fff4a8'], [44, 24, '#ffd94f'], [56, 26, '#ffe078'],
-      [39, 36, '#ffd24c'], [52, 39, '#fff1a6'], [63, 41, '#ffcf48'],
-      [34, 49, '#ffd166'], [48, 52, '#fff5cc'], [62, 54, '#ffe89a'],
-      [70, 57, '#ffd14d'], [30, 62, '#ffdc6b'], [44, 65, '#ffe694'],
-      [58, 67, '#fff2b2'], [73, 69, '#ffd166'], [28, 74, '#ffe078'],
-      [46, 76, '#ffcf4d'], [64, 77, '#fff5d1']
-    ].forEach(([x, y, color], i) => {
-      const b = document.createElement('span'); b.className = 'tree-bulb';
-      b.style.left = `${x}%`; b.style.top = `${y}%`; b.style.color = color; b.style.background = color;
-      b.style.animationDelay = `${(i * 0.29).toFixed(2)}s`; wrap.appendChild(b);
-    });
+    $('memTitle').textContent = `Rising in 2027, ${formatted}`;
   }
 
   /* ==========================================================================
@@ -1022,15 +967,14 @@
 
   function applyPhoto(dataUrl) {
     const has = Boolean(dataUrl);
-    ['introPhotoImg', 'greetPhotoImg', 'santaPhotoImg', 'wreathPhotoImg'].forEach((id) => {
+    ['introPhotoImg', 'greetPhotoImg', 'keepsakePhotoImg'].forEach((id) => {
       const img = $(id); if (has) img.src = dataUrl; else img.removeAttribute('src');
     });
     setHidden($('introPhotoPreview'), !has);
     $('introPhotoBtn').textContent = has ? '📷 Change Photo' : '📷 Add Your Photo (optional)';
     setHidden($('greetPhotoBadge'), !has);
-    setHidden($('santaPhotoOrb'), !has);
-    setHidden($('wreathPhotoImg'), !has);
-    setHidden($('wreathPlaceholder'), has);
+    setHidden($('keepsakePhotoImg'), !has);
+    setHidden($('keepsakePlaceholder'), has);
     $('memPhotoBtn').textContent = has ? 'Change Photo' : 'Add Photo';
     setHidden($('memPhotoRemove'), !has);
   }
@@ -1046,7 +990,7 @@
         cv.width = Math.max(1, Math.round(img.width * scale)); cv.height = Math.max(1, Math.round(img.height * scale));
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
         applyPhoto(cv.toDataURL('image/jpeg', 0.85));
-        showNote('Photo added! View it in the golden wreath on Wishes.');
+        showNote('Photo added! View it in your golden 2027 frame on Mindset.');
         triggerGoldFlareBurst(W * 0.5, H * 0.45, 7); buzz(20);
       };
       img.onerror = () => showNote('Could not load that image. Please try another photo.');
@@ -1056,8 +1000,7 @@
   }
 
   /* ==========================================================================
-     Slow, Cinematic, Full-Phonk Connected Auto-Tour
-     ZERO funny/laughing audio. Generous reading time on every beat.
+     Pure Happy New Year 2027 Auto-Tour
      ========================================================================== */
 
   function updateAutoChip() {
@@ -1076,7 +1019,7 @@
   }
 
   function hideAllStages() {
-    ['intro', 'storyXmas', 'storyBye', 'storyCount', 'greet', 'xmas', 'santa', 'memories'].forEach((id) => setHidden($(id), true));
+    ['intro', 'storyBye', 'storyCount', 'greet', 'memories'].forEach((id) => setHidden($(id), true));
     document.body.classList.remove('bye-mode');
     countIntensity = 1;
   }
@@ -1113,40 +1056,12 @@
     setHidden($('tourControls'), false);
     setHidden($('storyProgress'), false);
     updateAutoChip();
-    // Run #1 defaults to Phonk Motivation; every repeat rotates songs when Auto Mix is ON
     if (tourRunCount > 1 && autoMix) {
       playNextTrack({ reason: 'repeat', fadeOutMs: 180, fadeInMs: 750 });
     } else if (!manualTrackLock && tourRunCount === 1) {
       switchTrack('phonk', { auto: true, fadeOutMs: 120, fadeInMs: 650 });
     }
-    runStoryXmas({ chain: true });
-  }
-
-  function runStoryXmas({ chain = true } = {}) {
-    clearTimers(storyTimers);
-    storyRunning = true;
-    activeScreen = 'storyXmas';
-    hideAllStages();
-    setHidden($('dock'), true);
-    setHidden($('storyXmas'), false);
-    setHidden($('tourControls'), false);
-    setHidden($('skipStory'), false);
-    setProgress(8);
-
-    $('storyXmasSub').textContent = displayName
-      ? `Merry Christmas, ${displayName}! The journey begins...`
-      : 'Warm lights, golden stars & festive magic ✨';
-
-    playSfx('xmasBell', 0.72);
-    later(() => playSfx('sleighBells', 0.45), 900, storyTimers);
-    triggerGoldFlareBurst(W * 0.5, H * 0.36, 8);
-    fgCrackerBurst(W * 0.5, H * 0.36, small ? 18 : 28, GOLD_PALETTE);
-
-    if (chain && autoTourActive) {
-      later(() => runStoryPhonk({ chain: true }), calm ? 4600 : 6800, storyTimers);
-    } else if (!chain) {
-      later(() => enterMainGreeting({ withDrop: false, autoAdvance: false }), calm ? 4800 : 6800, storyTimers);
-    }
+    runStoryPhonk({ chain: true });
   }
 
   function runStoryPhonk({ chain = true } = {}) {
@@ -1159,7 +1074,7 @@
     setHidden($('storyBye'), false);
     setHidden($('tourControls'), false);
     setHidden($('skipStory'), false);
-    setProgress(22);
+    setProgress(16);
 
     playSfx('recordScratch', 0.65);
     if (!chain && !manualTrackLock) switchTrack('phonk', { auto: true, fadeOutMs: 100, fadeInMs: 320 });
@@ -1176,23 +1091,23 @@
       retriggerAnim($('byePunch'), 'pop');
       playSfx('impactBoom', 0.65);
       triggerGoldFlareBurst(W * 0.5, H * 0.52, 8);
-      fgCrackerBurst(W * 0.5, H * 0.52, small ? 18 : 26, GOLD_PALETTE);
+      fgCrackerBurst(W * 0.5, H * 0.52, small ? 16 : 24, GOLD_PALETTE);
       buzz(20);
-    }, calm ? 2200 : 3200, storyTimers);
+    }, calm ? 2000 : 2800, storyTimers);
 
     later(() => {
-      $('byeTag').textContent = 'NO EXCUSES. TIME TO DOMINATE 2027.';
+      $('byeTag').textContent = 'NO EXCUSES. RISE HIGHER IN 2027.';
       playSfx('whoosh', 0.72);
       show(4, 280, 0.48);
-      triggerGoldFlareBurst(W * 0.5, H * 0.44, 10);
+      triggerGoldFlareBurst(W * 0.5, H * 0.44, 9);
       spawnGoldenMeteor();
       buzz(24);
-    }, calm ? 4400 : 6400, storyTimers);
+    }, calm ? 4000 : 5800, storyTimers);
 
     if (chain && autoTourActive) {
-      later(() => runStoryCountdown({ autoAdvance: true }), calm ? 6800 : 9600, storyTimers);
+      later(() => runStoryCountdown({ autoAdvance: true }), calm ? 6000 : 8800, storyTimers);
     } else if (!chain) {
-      later(() => enterMainGreeting({ withDrop: true, autoAdvance: false }), calm ? 6800 : 9600, storyTimers);
+      later(() => enterMainGreeting({ withDrop: true, autoAdvance: false }), calm ? 6000 : 8800, storyTimers);
     }
   }
 
@@ -1205,14 +1120,14 @@
     setHidden($('storyCount'), false);
     setHidden($('tourControls'), false);
     setHidden($('skipStory'), false);
-    setProgress(35);
+    setProgress(30);
 
     $('countEyebrow').textContent = 'WAIT...';
     $('countLead').textContent = '2027 IS ALMOST HERE!';
     const numEl = $('countNum');
     numEl.classList.remove('is-word');
 
-    const stepMs = calm ? 750 : 1250;
+    const stepMs = calm ? 750 : 1200;
     [5, 4, 3, 2, 1].forEach((n, idx) => {
       later(() => {
         countIntensity = 1 + (idx + 1) * 0.22;
@@ -1223,8 +1138,8 @@
         launch(R(-HW * 0.7, HW * 0.7), R(0.3, HH * 0.72), 'glitter', 0.48);
         if (idx >= 2) launch(R(-HW * 0.7, HW * 0.7), R(0.2, HH * 0.72), 'willow', 0.42);
         triggerGoldFlareBurst(W * 0.5, H * 0.5, 5 + idx * 2);
-        fgCrackerBurst(W * 0.5, H * 0.5, 16 + idx * 5, GOLD_PALETTE);
-        setProgress(35 + (idx + 1) * 2.4);
+        fgCrackerBurst(W * 0.5, H * 0.5, 16 + idx * 4, GOLD_PALETTE);
+        setProgress(30 + (idx + 1) * 3.2);
       }, idx * stepMs, storyTimers);
     });
 
@@ -1239,7 +1154,7 @@
       show(6, 240, 0.65);
       triggerGoldFlareBurst(W * 0.5, H * 0.46, 12);
       spawnGoldenMeteor();
-      fgCrackerBurst(W * 0.5, H * 0.48, small ? 36 : 56, CELEBRATION_PALETTE);
+      fgCrackerBurst(W * 0.5, H * 0.48, small ? 32 : 50, CELEBRATION_PALETTE);
       buzz(36);
     }, 5 * stepMs, storyTimers);
 
@@ -1256,13 +1171,13 @@
     activeScreen = 'greet';
     if (conf) conf.visible = true;
     hideAllStages();
-    setProgress(52);
+    setProgress(58);
 
     if (withDrop) {
       playSfx('impactBoom', 0.65);
       show(7, 360, 0.6);
       triggerGoldFlareBurst(W * 0.5, H * 0.4, 12);
-      fgCrackerBurst(W * 0.5, H * 0.4, small ? 32 : 52, CELEBRATION_PALETTE);
+      fgCrackerBurst(W * 0.5, H * 0.4, small ? 28 : 46, CELEBRATION_PALETTE);
       later(() => { textFire('HAPPY NEW YEAR', 2.6); textFire('2027', 0); }, 350);
     }
 
@@ -1271,7 +1186,6 @@
     const msgEl = $('msg');
     msgEl.classList.remove('is-swapping', 'is-settled');
     msgEl.textContent = WISHES[0];
-    $('xmasWish').textContent = XMAS_WISHES[0];
 
     const greet = $('greet');
     setHidden(greet, false);
@@ -1285,7 +1199,7 @@
       setMusicMoodScale(AUDIO_CONFIG.greetingBoost, 1200);
       later(() => {
         const nameRect = $('dear').getBoundingClientRect();
-        goldenHaloAroundRect(nameRect, small ? 16 : 28);
+        goldenHaloAroundRect(nameRect, small ? 16 : 26);
         triggerGoldFlareBurst(nameRect.left + nameRect.width / 2, nameRect.top + nameRect.height / 2, 6);
         const w = clientToWorld(nameRect.left + nameRect.width / 2, nameRect.top + nameRect.height / 2);
         launch(clamp(w.x, -HW * 0.65, HW * 0.65), clamp(w.y + 1.1, 0, HH * 0.75), 'glitter', 0.52);
@@ -1295,45 +1209,20 @@
     if (autoAdvance && autoTourActive) {
       later(() => { if (autoTourActive) cycleWish({ silentFx: true }); }, 4600, storyTimers);
       later(() => { if (autoTourActive) cycleWish({ silentFx: true }); }, 9200, storyTimers);
-      later(() => { if (autoTourActive) autoShowXmas(); }, 14200, storyTimers);
+      later(() => { if (autoTourActive) autoShowMemories(); }, 14000, storyTimers);
     } else {
       startAmbientWishLoop();
     }
   }
 
-  function autoShowXmas() {
-    if (!autoTourActive) return;
-    showScreen('xmas', { keepAuto: true });
-    setProgress(66);
-    xmasWishIdx = 0;
-    $('xmasWish').textContent = XMAS_WISHES[0];
-    later(() => { if (autoTourActive) { sparkleTree(); cycleXmasWish(); } }, 3800, storyTimers);
-    later(() => { if (autoTourActive) { sparkleTree(); cycleXmasWish(); } }, 7600, storyTimers);
-    later(() => { if (autoTourActive) autoShowSanta(); }, 11400, storyTimers);
-  }
-
-  function autoShowSanta() {
-    if (!autoTourActive) return;
-    showScreen('santa', { keepAuto: true });
-    setProgress(79);
-    giftIdx = 0;
-    $('giftReveal').textContent = '';
-    // Slow, comfortable gift reveals one by one (every 3.8s!)
-    later(() => { if (autoTourActive) openSantaGift(); }, 1400, storyTimers);
-    later(() => { if (autoTourActive) openSantaGift(); }, 5200, storyTimers);
-    later(() => { if (autoTourActive) openSantaGift(); }, 9000, storyTimers);
-    later(() => { if (autoTourActive) openSantaGift(); }, 12800, storyTimers);
-    later(() => { if (autoTourActive) autoShowMemories(); }, 16800, storyTimers);
-  }
-
   function autoShowMemories() {
     if (!autoTourActive) return;
     showScreen('memories', { keepAuto: true });
-    setProgress(91);
+    setProgress(82);
     const cards = Array.from(document.querySelectorAll('.blessing-card'));
     cards.forEach((c) => c.classList.remove('is-open'));
     cards.forEach((card, i) => {
-      later(() => { if (autoTourActive) revealBlessingCard(card); }, 1800 + i * 3800, storyTimers);
+      later(() => { if (autoTourActive) revealBlessingCard(card); }, 1800 + i * 3600, storyTimers);
     });
     later(() => {
       if (!autoTourActive) return;
@@ -1342,37 +1231,29 @@
       updateAutoChip();
       startSurprise({ returnAfter: true });
       startAmbientWishLoop();
-    }, 15000, storyTimers);
+    }, 14500, storyTimers);
   }
-
-  /* ==========================================================================
-     Screen Navigation
-     ========================================================================== */
 
   function showScreen(name, { keepAuto = false } = {}) {
     if (!SCREEN_ORDER.includes(name)) return;
     if (!keepAuto) pauseAutoTour({ keepScreen: false });
     endSurprise();
     activeScreen = name;
-
     SCREEN_ORDER.forEach((id) => setHidden($(id), id !== name));
-    if (name === 'greet') {
-      $('greet').classList.add('is-revealed');
-      greetingReady = true;
-    }
+    if (name === 'greet') { $('greet').classList.add('is-revealed'); greetingReady = true; }
     setActiveDock(name);
     triggerGoldFlareBurst(W * 0.5, H * 0.34, 6);
-    fgCrackerBurst(W * 0.5, H * 0.35, 18, GOLD_PALETTE);
+    fgCrackerBurst(W * 0.5, H * 0.35, 16, GOLD_PALETTE);
     buzz(14);
   }
 
   /* ==========================================================================
-     Countdowns, Wishes, Tree, Gifts, Blessings & SOLO Grand Finale
+     Countdown, Wishes, Mindset Pillars & Grand Finale
      ========================================================================== */
 
   function formatCountdown(targetMs) {
     const diff = targetMs - Date.now();
-    if (diff <= 0) return 'Happening Now! ✨';
+    if (diff <= 0) return 'Welcome to 2027! ✨';
     const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
     const pad = (n) => String(n).padStart(2, '0');
@@ -1380,7 +1261,6 @@
   }
 
   function updateCountdowns() {
-    $('cdXmas').textContent = formatCountdown(new Date('2026-12-25T00:00:00').getTime());
     $('cdNy').textContent = formatCountdown(new Date('2027-01-01T00:00:00').getTime());
   }
 
@@ -1402,9 +1282,9 @@
     const w = clientToWorld(cx, cy);
     retriggerAnim(yearEl, 'glow-burst');
     later(() => yearEl.classList.remove('glow-burst'), 1350);
-    goldenBurstAt(w.x, w.y, small ? 48 : 96, 0.11);
-    triggerGoldFlareBurst(cx, cy, 10);
-    fgCrackerBurst(cx, cy, small ? 28 : 44, GOLD_PALETTE);
+    goldenBurstAt(w.x, w.y, small ? 44 : 88, 0.11);
+    triggerGoldFlareBurst(cx, cy, 9);
+    fgCrackerBurst(cx, cy, small ? 24 : 38, GOLD_PALETTE);
     playSfx('boom', 0.65); buzz(22);
     [-2.2, 0.1, 2.3].forEach((dx, i) => {
       later(() => launch(clamp(w.x + dx + R(-0.35, 0.35), -HW * 0.85, HW * 0.85), clamp(w.y + R(0.6, 2.2), -0.5, HH * 0.78), i === 1 ? 'glitter' : 'willow', 0.52), i * 180);
@@ -1435,43 +1315,12 @@
     }
   }
 
-  function cycleXmasWish() {
-    const el = $('xmasWish');
-    xmasWishIdx = (xmasWishIdx + 1) % XMAS_WISHES.length;
-    el.classList.add('is-swapping');
-    later(() => { el.textContent = XMAS_WISHES[xmasWishIdx]; el.classList.remove('is-swapping'); }, 240);
-  }
-
-  function sparkleTree() {
-    const modes = ['gold', 'emerald', 'ruby'];
-    treeGlowIdx = (treeGlowIdx + 1) % modes.length;
-    $('xmas').dataset.glow = modes[treeGlowIdx];
-    const r = $('xmasTreeBtn').getBoundingClientRect();
-    triggerGoldFlareBurst(r.left + r.width * 0.5, r.top + r.height * 0.34, 8);
-    fgCrackerBurst(r.left + r.width * 0.5, r.top + r.height * 0.38, small ? 24 : 38, GOLD_PALETTE);
-    playSfx('xmasBell', 0.6); buzz(18);
-  }
-
-  function openSantaGift() {
-    const btn = $('giftBtn'), r = btn.getBoundingClientRect();
-    retriggerAnim(btn, 'is-pop');
-    const msg = SANTA_GIFTS[giftIdx % SANTA_GIFTS.length];
-    giftIdx++;
-    $('giftReveal').textContent = displayName ? msg.replace(':', ` for ${displayName}:`) : msg;
-    $('giftCta').textContent = `Gift ${(giftIdx % SANTA_GIFTS.length) || SANTA_GIFTS.length} of ${SANTA_GIFTS.length} • Tap for next`;
-    triggerGoldFlareBurst(r.left + r.width / 2, r.top + r.height * 0.4, 8);
-    fgCrackerBurst(r.left + r.width / 2, r.top + r.height * 0.4, small ? 28 : 44, GOLD_PALETTE);
-    playSfx('sleighBells', 0.55);
-    launch(R(-HW * 0.5, HW * 0.5), 1.4, 'glitter', 0.46);
-    buzz(22);
-  }
-
   function revealBlessingCard(card) {
-    card.querySelector('.blessing-back').textContent = BLESSINGS[card.dataset.theme] || DEFAULT_WISH;
+    card.querySelector('.blessing-back').textContent = PILLARS[card.dataset.theme] || DEFAULT_WISH;
     card.classList.add('is-open');
     const r = card.getBoundingClientRect();
     triggerGoldFlareBurst(r.left + r.width / 2, r.top + r.height / 2, 6);
-    fgCrackerBurst(r.left + r.width / 2, r.top + r.height / 2, 22, GOLD_PALETTE);
+    fgCrackerBurst(r.left + r.width / 2, r.top + r.height / 2, 20, GOLD_PALETTE);
     playSfx('boom', 0.32); buzz(16);
   }
 
@@ -1497,7 +1346,6 @@
     surpriseActive = true;
     let revealed = false;
 
-    // Guarantee ZERO overlap from ANY active stage (#memories, #greet, #xmas, #santa)
     hideAllStages();
     setHidden($('dock'), true);
     setHidden($('tourControls'), true);
@@ -1518,10 +1366,10 @@
     const revealMessage = () => {
       if (!surpriseActive || revealed) return;
       revealed = true;
-      goldenBurstAt(0, 1.2, small ? 70 : 140, 0.13);
-      triggerGoldFlareBurst(W * 0.5, H * 0.42, 14);
+      goldenBurstAt(0, 1.2, small ? 60 : 120, 0.13);
+      triggerGoldFlareBurst(W * 0.5, H * 0.42, 12);
       spawnGoldenMeteor();
-      fgCrackerBurst(W * 0.5, H * 0.42, small ? 38 : 62, GOLD_PALETTE);
+      fgCrackerBurst(W * 0.5, H * 0.42, small ? 34 : 56, GOLD_PALETTE);
       overlay.classList.add('is-showing');
 
       for (let i = 0; i < 10; i++) {
@@ -1531,7 +1379,7 @@
           launch(side * R(HW * 0.25, HW * 0.8), R(0.4, HH * 0.74), pick(['willow', 'glitter', 'chrys']), 0.42);
           if (i % 2 === 1) {
             triggerGoldFlareBurst(R(W * 0.2, W * 0.8), R(H * 0.22, H * 0.62), 6);
-            fgCrackerBurst(R(W * 0.18, W * 0.82), R(H * 0.22, H * 0.62), small ? 18 : 28, GOLD_PALETTE);
+            fgCrackerBurst(R(W * 0.18, W * 0.82), R(H * 0.22, H * 0.62), small ? 16 : 26, GOLD_PALETTE);
           }
         }, 450 + i * 1250, surpriseTimers);
       }
@@ -1617,8 +1465,6 @@
         autoTourActive = true;
         updateAutoChip();
         if (activeScreen === 'greet') enterMainGreeting({ withDrop: false, autoAdvance: true });
-        else if (activeScreen === 'xmas') autoShowXmas();
-        else if (activeScreen === 'santa') autoShowSanta();
         else if (activeScreen === 'memories') autoShowMemories();
         else startFullAutoTour();
       }
@@ -1630,13 +1476,12 @@
     });
 
     $('replayTourBtn').addEventListener('click', () => startFullAutoTour());
-    $('replayXmasBtn').addEventListener('click', () => { pauseAutoTour({ keepScreen: false }); runStoryXmas({ chain: false }); });
     $('replayByeBtn').addEventListener('click', () => { pauseAutoTour({ keepScreen: false }); runStoryPhonk({ chain: false }); });
     $('fireBarrageBtn').addEventListener('click', () => {
       show(8, 260, 0.55);
       triggerGoldFlareBurst(W * 0.3, H * 0.38, 7);
       triggerGoldFlareBurst(W * 0.7, H * 0.38, 7);
-      fgCrackerBurst(W * 0.5, H * 0.4, 30, GOLD_PALETTE);
+      fgCrackerBurst(W * 0.5, H * 0.4, 28, GOLD_PALETTE);
       playSfx('impactBoom', 0.58); buzz(24);
     });
 
@@ -1644,8 +1489,8 @@
     $('introPhotoBtn').addEventListener('click', () => $('photoInput').click());
     $('memPhotoBtn').addEventListener('click', openPicker);
     $('greetPhotoBadge').addEventListener('click', () => showScreen('memories'));
-    $('wreathFrame').addEventListener('click', openPicker);
-    $('wreathFrame').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
+    $('keepsakeFrame').addEventListener('click', openPicker);
+    $('keepsakeFrame').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
     $('introPhotoClear').addEventListener('click', () => applyPhoto(''));
     $('memPhotoRemove').addEventListener('click', () => applyPhoto(''));
     $('photoInput').addEventListener('change', (e) => {
@@ -1684,15 +1529,6 @@
     $('surprise').addEventListener('click', () => { if (surpriseActive) endSurprise(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && surpriseActive) endSurprise(); });
 
-    $('xmasTreeBtn').addEventListener('click', sparkleTree);
-    $('treeSparkBtn').addEventListener('click', sparkleTree);
-    $('xmasWish').addEventListener('click', cycleXmasWish);
-    $('xmasWish').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleXmasWish(); } });
-    $('goSantaBtn').addEventListener('click', () => showScreen('santa'));
-    $('giftBtn').addEventListener('click', openSantaGift);
-    $('giftBurstBtn').addEventListener('click', openSantaGift);
-    $('goWishesBtn').addEventListener('click', () => showScreen('memories'));
-
     document.querySelectorAll('.blessing-card').forEach((card) => {
       card.addEventListener('click', () => {
         if (card.classList.contains('is-open')) card.classList.remove('is-open');
@@ -1716,7 +1552,7 @@
     $('gl').addEventListener('click', (e) => {
       const x = (e.clientX / W) * 2 - 1, y = 1 - (e.clientY / H) * 2;
       triggerGoldFlareBurst(e.clientX, e.clientY, 5);
-      fgCrackerBurst(e.clientX, e.clientY, small ? 18 : 28, GOLD_PALETTE);
+      fgCrackerBurst(e.clientX, e.clientY, small ? 16 : 24, GOLD_PALETTE);
       buzz(14);
       if (ren) {
         const ray = new THREE.Raycaster(); ray.setFromCamera({ x, y }, cam);
@@ -1729,7 +1565,7 @@
     document.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, input, select, label, #audio')) return;
       const now = performance.now();
-      fgCrackerBurst(e.clientX, e.clientY, small ? 12 : 18, GOLD_PALETTE);
+      fgCrackerBurst(e.clientX, e.clientY, small ? 10 : 16, GOLD_PALETTE);
       if (now - lastTapAt < 340) {
         const w = clientToWorld(e.clientX, e.clientY);
         launch(w.x, clamp(w.y + 0.8, 0, HH * 0.78), 'glitter', 0.5);
@@ -1786,27 +1622,31 @@
      Bootstrap
      ========================================================================== */
 
-  buildHeadingSpans();
-  buildYearDigits();
-  buildTreeBulbs();
-  updateMuteButton();
-  updateAutoMixButton();
-  updateCountdowns();
-  countdownTimer = setInterval(updateCountdowns, 1000);
-  addEventListener('pagehide', () => clearInterval(countdownTimer));
+  function boot() {
+    buildHeadingSpans();
+    buildYearDigits();
+    updateMuteButton();
+    updateAutoMixButton();
+    updateCountdowns();
+    countdownTimer = setInterval(updateCountdowns, 1000);
+    addEventListener('pagehide', () => clearInterval(countdownTimer));
 
-  try { build(); } catch (e) { ren = null; showNote('3D effects are unavailable on this device.'); }
+    try { if (window.THREE) build(); } catch { ren = null; showNote('3D effects are unavailable on this device.'); }
 
-  initForeground();
-  fit();
-  bindEvents();
-  requestAnimationFrame(tick);
+    initForeground();
+    fit();
+    bindEvents();
+    requestAnimationFrame(tick);
 
-  later(() => launch(undefined, undefined, undefined, 0.45), 900);
-  setInterval(() => {
-    if (!document.hidden && !calm) {
-      launch(undefined, undefined, undefined, party ? 0.42 : 0.34);
-      if (party) later(() => launch(undefined, undefined, undefined, 0.38), 1100);
-    }
-  }, 2600);
+    later(() => launch(undefined, undefined, undefined, 0.45), 900);
+    setInterval(() => {
+      if (!document.hidden && !calm) {
+        launch(undefined, undefined, undefined, party ? 0.42 : 0.34);
+        if (party) later(() => launch(undefined, undefined, undefined, 0.38), 1100);
+      }
+    }, 2600);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
 })();
