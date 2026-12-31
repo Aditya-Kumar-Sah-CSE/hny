@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}.off{display:none!important}html,body{height:100%;margin:0;overflow:hidden;background:#02030a}</style>
-<link rel="stylesheet" href="css/style.css?v=2027.8">
+<link rel="stylesheet" href="css/style.css?v=2027.9">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -150,28 +150,50 @@
  <button type="button" data-go="memories">🌟 Mindset</button>
 </nav>
 
-<!-- Audio Controls -->
+<!-- Compact Top-Right Audio Controls + Luxury Song List Popup -->
 <div id="audio" aria-label="Audio controls">
  <button id="mute" type="button" aria-pressed="true">Play Sound</button>
- <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="audioPanel" aria-label="Music tracks and volume settings">♫ Music</button>
- <div id="audioPanel" class="audio-panel">
-  <select id="track" aria-label="Select background music track">
-   <option value="newyear" selected>🎉 Happy New Year Song</option>
-   <option value="phonk">🔥 Phonk Motivation</option>
-   <option value="midnight">🌙 Midnight Sky</option>
-   <option value="fairyGarden">✨ Fairy Garden</option>
-   <option value="hiphop">🎤 Hip-Hop Motivation</option>
-   <option value="indian">🇮🇳 Indian Celebration</option>
-  </select>
-  <button id="autoMixBtn" type="button" class="auto-mix-btn" aria-pressed="true" title="Automatically change music on repeat">🔁 Auto Mix: ON</button>
-  <label>Music <input type="range" id="mv" min="0" max="1" step=".05" value=".4" aria-label="Music volume"></label>
-  <label>Effects <input type="range" id="ev" min="0" max="1" step=".05" value=".55" aria-label="Sound effects volume"></label>
- </div>
+ <button id="audioToggle" type="button" class="audio-drawer-btn" aria-expanded="false" aria-controls="songPopup" aria-label="Open song list and audio settings">
+  <span class="eq-bars eq-mini" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="audioToggleLabel">♫ Songs</span>
+ </button>
 </div>
+
+<section id="songPopup" class="song-popup off" role="dialog" aria-modal="false" aria-labelledby="songPopupTitle" hidden>
+ <div class="sp-head">
+  <div>
+   <p class="sp-eyebrow">SOUNDTRACK</p>
+   <h2 id="songPopupTitle" class="gold sp-title">Choose Your Vibe</h2>
+  </div>
+  <button id="songPopupClose" type="button" class="sp-close" aria-label="Close song list">&times;</button>
+ </div>
+
+ <div class="sp-now" id="spNow">
+  <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div class="sp-now-copy">
+   <strong id="nowPlayingTitle">Happy New Year Song</strong>
+   <small id="nowPlayingSub">Tap Play Sound to start</small>
+  </div>
+  <div class="sp-skip-group">
+   <button id="prevTrackBtn" type="button" class="sp-icon-btn" aria-label="Previous song" title="Previous song">⏮</button>
+   <button id="nextTrackBtn" type="button" class="sp-icon-btn" aria-label="Next song" title="Next song">⏭</button>
+  </div>
+ </div>
+
+ <div id="trackList" class="sp-list" role="listbox" aria-label="Background music tracks"></div>
+
+ <div class="sp-foot">
+  <button id="autoMixBtn" type="button" class="auto-mix-btn" aria-pressed="true" title="Automatically change music on repeat">🔁 Auto Mix: ON</button>
+  <div class="sp-sliders">
+   <label class="sp-slider"><span>Music</span><input type="range" id="mv" min="0" max="1" step=".05" value=".4" aria-label="Music volume"></label>
+   <label class="sp-slider"><span>Effects</span><input type="range" id="ev" min="0" max="1" step=".05" value=".55" aria-label="Sound effects volume"></label>
+  </div>
+ </div>
+</section>
 
 <div id="note" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="js/app.js?v=2027.8" defer></script>
+<script src="js/app.js?v=2027.9" defer></script>
 </body>
 </html>

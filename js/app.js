@@ -52,14 +52,16 @@
     indian: 'assets/audio/india.mp3'
   };
 
-  const TRACK_LABELS = {
-    phonk: 'Phonk Motivation',
-    midnight: 'Midnight Sky',
-    fairyGarden: 'Fairy Garden',
-    newyear: 'Happy New Year Song',
-    hiphop: 'Hip-Hop Motivation',
-    indian: 'Indian Celebration'
+  const TRACK_META = {
+    newyear: { icon: '🎉', title: 'Happy New Year Song', mood: 'Vocal celebration & countdown', badge: 'Default' },
+    phonk: { icon: '🔥', title: 'Phonk Motivation', mood: '808 cowbell drive' },
+    midnight: { icon: '🌙', title: 'Midnight Sky', mood: 'Dreamy starry-night piano' },
+    fairyGarden: { icon: '✨', title: 'Fairy Garden', mood: 'Sparkling bells & harp' },
+    hiphop: { icon: '🎤', title: 'Hip-Hop Motivation', mood: 'Dark melodic trap beat' },
+    indian: { icon: '🪔', title: 'Indian Celebration', mood: 'Festive modern groove' }
   };
+
+  const TRACK_LABELS = Object.fromEntries(Object.entries(TRACK_META).map(([k, v]) => [k, v.title]));
 
   const AUTO_PLAYLIST = ['newyear', 'phonk', 'midnight', 'fairyGarden', 'hiphop', 'indian'];
 
@@ -287,16 +289,114 @@
     fadeMusicTo(getDesiredMusicVolume(), fadeMs);
   }
 
+  function buildSongPopupList() {
+    const list = $('trackList');
+    if (!list) return;
+    list.textContent = '';
+    const frag = document.createDocumentFragment();
+    AUTO_PLAYLIST.forEach((key) => {
+      const m = TRACK_META[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sp-item';
+      btn.dataset.track = key;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', 'false');
+
+      const emoji = document.createElement('span');
+      emoji.className = 'sp-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = m.icon;
+
+      const meta = document.createElement('span');
+      meta.className = 'sp-meta';
+      const name = document.createElement('span');
+      name.className = 'sp-name';
+      name.textContent = m.title;
+      const mood = document.createElement('span');
+      mood.className = 'sp-mood';
+      mood.textContent = m.mood;
+      meta.append(name, mood);
+
+      btn.append(emoji, meta);
+      if (m.badge) {
+        const tag = document.createElement('span');
+        tag.className = 'sp-tag';
+        tag.textContent = m.badge;
+        btn.appendChild(tag);
+      } else {
+        const eq = document.createElement('span');
+        eq.className = 'eq-bars';
+        eq.setAttribute('aria-hidden', 'true');
+        eq.innerHTML = '<i></i><i></i><i></i>';
+        eq.style.visibility = 'hidden';
+        btn.appendChild(eq);
+      }
+
+      btn.addEventListener('click', () => {
+        switchTrack(key, { auto: false });
+        if (audio.userMuted) enableAudio({ fadeMs: 1100 });
+        syncSongPopupUI();
+      });
+      frag.appendChild(btn);
+    });
+    list.appendChild(frag);
+    syncSongPopupUI();
+  }
+
+  function syncSongPopupUI() {
+    const key = audio.currentTrack;
+    const m = TRACK_META[key] || TRACK_META.newyear;
+    const playing = !audio.userMuted && audio.hasInteracted;
+    if ($('nowPlayingTitle')) $('nowPlayingTitle').textContent = m.title;
+    if ($('nowPlayingSub')) $('nowPlayingSub').textContent = playing ? `Now playing • ${m.mood}` : 'Tap Play Sound to start';
+    const eqNow = document.querySelector('#spNow .eq-bars');
+    if (eqNow) eqNow.classList.toggle('is-live', playing);
+    const toggleBtn = $('audioToggle');
+    if (toggleBtn) toggleBtn.classList.toggle('is-playing', playing);
+    const eqMini = document.querySelector('#audioToggle .eq-mini');
+    if (eqMini) eqMini.classList.toggle('is-live', playing);
+    document.querySelectorAll('#trackList .sp-item').forEach((item) => {
+      const active = item.dataset.track === key;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', String(active));
+      const eq = item.querySelector('.eq-bars');
+      if (eq) {
+        eq.style.visibility = active ? 'visible' : 'hidden';
+        eq.classList.toggle('is-live', active && playing);
+      }
+      const tag = item.querySelector('.sp-tag');
+      if (tag) tag.textContent = active && playing ? 'Playing' : 'Default';
+    });
+  }
+
+  function setSongPopupOpen(open) {
+    const popup = $('songPopup');
+    if (!popup) return;
+    setHidden(popup, !open);
+    $('audioToggle').setAttribute('aria-expanded', String(open));
+    if (open) syncSongPopupUI();
+  }
+
+  function stepTrack(delta) {
+    const idx = AUTO_PLAYLIST.indexOf(audio.currentTrack);
+    const nextKey = AUTO_PLAYLIST[(idx + delta + AUTO_PLAYLIST.length) % AUTO_PLAYLIST.length];
+    switchTrack(nextKey, { auto: false });
+    if (audio.userMuted) enableAudio({ fadeMs: 1100 });
+    showNote(`♫ Now playing: ${TRACK_LABELS[nextKey] || nextKey}`, 2800);
+    syncSongPopupUI();
+  }
+
   function switchTrack(key, { auto = false, ignoreLock = false, fadeOutMs = 260, fadeInMs = 900 } = {}) {
     if (!TRACKS[key]) return;
     if (auto && !ignoreLock && manualTrackLock) return;
     if (key === audio.currentTrack && audio.musicEl && !audio.musicEl.paused) {
-      $('track').value = key;
+      syncSongPopupUI();
       return;
     }
     audio.currentTrack = key;
     audio.musicBad = false;
-    $('track').value = key;
+    syncSongPopupUI();
     if (!auto) manualTrackLock = true;
 
     const el = setupMusicElement();
@@ -337,6 +437,7 @@
       btn.textContent = 'Mute';
       btn.setAttribute('aria-pressed', 'false');
     }
+    syncSongPopupUI();
   }
 
   function enableAudio({ fadeMs = 1400 } = {}) {
@@ -1527,7 +1628,12 @@
 
     $('more').addEventListener('click', () => startSurprise({ returnAfter: false }));
     $('surprise').addEventListener('click', () => { if (surpriseActive) endSurprise(); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && surpriseActive) endSurprise(); });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (surpriseActive) endSurprise();
+        else if (!$('songPopup').hidden) setSongPopupOpen(false);
+      }
+    });
 
     document.querySelectorAll('.blessing-card').forEach((card) => {
       card.addEventListener('click', () => {
@@ -1563,7 +1669,7 @@
     });
 
     document.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, select, label, #audio')) return;
+      if (e.target.closest('button, input, label, #audio, #songPopup')) return;
       const now = performance.now();
       fgCrackerBurst(e.clientX, e.clientY, small ? 10 : 16, GOLD_PALETTE);
       if (now - lastTapAt < 340) {
@@ -1577,7 +1683,7 @@
 
     let touchX = 0, touchY = 0, touchActive = false;
     document.addEventListener('touchstart', (e) => {
-      if (activeScreen === 'intro' || storyRunning || surpriseActive || e.target.closest('input, select, button, #audio')) { touchActive = false; return; }
+      if (activeScreen === 'intro' || storyRunning || surpriseActive || e.target.closest('input, button, #audio, #songPopup')) { touchActive = false; return; }
       touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; touchActive = true;
     }, { passive: true });
     document.addEventListener('touchend', (e) => {
@@ -1591,17 +1697,15 @@
 
     $('mute').addEventListener('click', toggleAudio);
     $('audioToggle').addEventListener('click', () => {
-      const open = $('audio').classList.toggle('is-open');
-      $('audioToggle').setAttribute('aria-expanded', String(open));
+      setSongPopupOpen($('songPopup').hidden);
     });
+    $('songPopupClose').addEventListener('click', () => setSongPopupOpen(false));
+    $('prevTrackBtn').addEventListener('click', () => stepTrack(-1));
+    $('nextTrackBtn').addEventListener('click', () => stepTrack(1));
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#audio') && $('audio').classList.contains('is-open')) {
-        $('audio').classList.remove('is-open'); $('audioToggle').setAttribute('aria-expanded', 'false');
+      if (!e.target.closest('#audio') && !e.target.closest('#songPopup') && !$('songPopup').hidden) {
+        setSongPopupOpen(false);
       }
-    });
-    $('track').addEventListener('change', (e) => {
-      switchTrack(e.target.value, { auto: false });
-      if (audio.userMuted && !audio.hasInteracted) enableAudio({ fadeMs: 1200 });
     });
     $('autoMixBtn').addEventListener('click', toggleAutoMix);
     $('mv').addEventListener('input', () => {
@@ -1625,6 +1729,7 @@
   function boot() {
     buildHeadingSpans();
     buildYearDigits();
+    buildSongPopupList();
     updateMuteButton();
     updateAutoMixButton();
     updateCountdowns();
