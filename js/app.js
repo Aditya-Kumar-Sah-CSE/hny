@@ -1621,7 +1621,6 @@
 
     $('msg').addEventListener('click', () => cycleWish());
     $('msg').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleWish(); } });
-    $('wishBtn').addEventListener('click', () => cycleWish());
 
     $('more').addEventListener('click', () => startSurprise({ returnAfter: false }));
     $('surprise').addEventListener('click', () => { if (surpriseActive) endSurprise(); });
