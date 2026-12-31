@@ -18,29 +18,29 @@
     el.hidden = hide;
   };
 
-  const DEFAULT_WISH = 'THE BEST IS YET TO COME!';
+  const DEFAULT_WISH = 'May your home be full of laughter and light.';
   const SHARE_WISH =
-    'Happy New Year 2027! No excuses, bigger dreams, unstoppable discipline, and golden wins ahead.';
+    'Wishing you and your loved ones a joyful, bright, and blessed Happy New Year 2027! ✨';
 
   const WISHES = [
     DEFAULT_WISH,
-    'No excuses. 2027 is YOUR year to rise.',
-    'Discipline beats motivation. Stay locked in.',
-    'Build in silence. Let 2027 make the noise.',
-    'Every setback in 2026 built your comeback.',
-    'One fearless decision can change everything.',
-    'Dream louder. Work smarter. Shine brighter.',
-    'Your patience is about to pay off big in 2027.',
-    'Stronger mindset, loyal circle, bigger goals.',
-    'Stay humble. Stay hungry. Make them proud.',
-    'May focus guide your days and peace guard your nights.',
-    '2027 belongs to the ones who never quit.'
+    'Wishing you a sparkling Happy New Year 2027!',
+    'May 2027 bring you endless joy, peace, and good health.',
+    'Here is to bright mornings, warm memories, and happy days.',
+    'May every new chapter of 2027 fill your heart with hope.',
+    'Wishing you love, laughter, and golden moments all year long.',
+    'May 2027 surprise you with reasons to smile every single day.',
+    'Cheers to fresh beginnings, cherished friends, and big dreams!',
+    'May good fortune and calm happiness follow you everywhere.',
+    'Sending you warmth, blessings, and a truly unforgettable 2027.',
+    'May this New Year shine as brightly as the stars tonight.',
+    'Happy New Year! May 2027 be your happiest year yet.'
   ];
 
-  const PILLARS = {
-    focus: 'Protect your focus, honor your habits, and show up even on quiet days.',
-    growth: 'May every disciplined effort turn into proud milestones in 2027.',
-    peace: 'May clear vision, steady courage, and deep peace walk beside you all year.'
+  const NEW_YEAR_WISH_CARDS = {
+    health: 'May 2027 bless you with glowing health, calm mornings, and heartfelt laughter.',
+    love: 'May your home stay filled with warmth, kindness, and the people you cherish most.',
+    success: 'May every dream you carry into 2027 bloom into joyful moments and proud wins.'
   };
 
   const TRACKS = {
@@ -1059,7 +1059,7 @@
     const comma = document.createElement('span'); comma.className = 'name-comma'; comma.textContent = ',';
     comma.style.setProperty('--ni', String(chars.length)); comma.setAttribute('aria-hidden', 'true'); frag.appendChild(comma);
     dear.appendChild(frag);
-    $('memTitle').textContent = `Rising in 2027, ${formatted}`;
+    $('memTitle').textContent = `Happy New Year 2027, ${formatted}`;
   }
 
   /* ==========================================================================
@@ -1091,7 +1091,7 @@
         cv.width = Math.max(1, Math.round(img.width * scale)); cv.height = Math.max(1, Math.round(img.height * scale));
         cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
         applyPhoto(cv.toDataURL('image/jpeg', 0.85));
-        showNote('Photo added! View it in your golden 2027 frame on Mindset.');
+        showNote('Photo added! View it in your golden 2027 frame on Wishes.');
         triggerGoldFlareBurst(W * 0.5, H * 0.45, 7); buzz(20);
       };
       img.onerror = () => showNote('Could not load that image. Please try another photo.');
@@ -1180,15 +1180,15 @@
     playSfx('recordScratch', 0.65);
     if (!chain && !manualTrackLock) switchTrack('phonk', { auto: true, fadeOutMs: 100, fadeInMs: 320 });
 
-    $('newsBadge').textContent = 'LOCK IN • 2027';
-    $('byeHeadline').textContent = '2026 IS OVER...';
+    $('newsBadge').textContent = 'GOODBYE 2026';
+    $('byeHeadline').textContent = 'THANK YOU, 2026...';
     $('byePunch').textContent = '';
     $('byeTag').textContent = '';
     retriggerAnim($('byeHeadline'), 'pop');
     triggerGoldFlareBurst(W * 0.5, H * 0.42, 7);
 
     later(() => {
-      $('byePunch').textContent = 'Every setback built your comeback.';
+      $('byePunch').textContent = 'Here is to new memories and brighter days.';
       retriggerAnim($('byePunch'), 'pop');
       playSfx('impactBoom', 0.65);
       triggerGoldFlareBurst(W * 0.5, H * 0.52, 8);
@@ -1197,7 +1197,7 @@
     }, calm ? 2000 : 2800, storyTimers);
 
     later(() => {
-      $('byeTag').textContent = 'NO EXCUSES. RISE HIGHER IN 2027.';
+      $('byeTag').textContent = 'WELCOME, HAPPY NEW YEAR 2027!';
       playSfx('whoosh', 0.72);
       show(4, 280, 0.48);
       triggerGoldFlareBurst(W * 0.5, H * 0.44, 9);
@@ -1349,7 +1349,7 @@
   }
 
   /* ==========================================================================
-     Countdown, Wishes, Mindset Pillars & Grand Finale
+     Countdown, New Year Wishes & Grand Finale
      ========================================================================== */
 
   function formatCountdown(targetMs) {
@@ -1398,13 +1398,10 @@
     if (wishSwapTimer) clearTimeout(wishSwapTimer);
     wishIdx = (wishIdx + 1) % WISHES.length;
     const next = WISHES[wishIdx];
-    const text = next.startsWith('May ') && displayName && wishIdx % 2 === 0
-      ? `Dear ${displayName}, ${next[0].toLowerCase()}${next.slice(1)}`
-      : next;
     msgEl.classList.remove('is-settled');
     msgEl.classList.add('is-swapping');
     wishSwapTimer = setTimeout(() => {
-      msgEl.textContent = text;
+      msgEl.textContent = next;
       msgEl.classList.remove('is-swapping');
       msgEl.classList.add('is-settled');
       wishSwapTimer = null;
@@ -1417,7 +1414,7 @@
   }
 
   function revealBlessingCard(card) {
-    card.querySelector('.blessing-back').textContent = PILLARS[card.dataset.theme] || DEFAULT_WISH;
+    card.querySelector('.blessing-back').textContent = NEW_YEAR_WISH_CARDS[card.dataset.theme] || DEFAULT_WISH;
     card.classList.add('is-open');
     const r = card.getBoundingClientRect();
     triggerGoldFlareBurst(r.left + r.width / 2, r.top + r.height / 2, 6);

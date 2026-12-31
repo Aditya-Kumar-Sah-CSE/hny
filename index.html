@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Happy New Year 2027</title>
 <meta name="theme-color" content="#050816">
-<meta name="description" content="A personalized, motivational Happy New Year 2027 celebration with golden snowfall, fireworks, and music.">
+<meta name="description" content="A personalized Happy New Year 2027 celebration with golden snowfall, fireworks, wishes, and music.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050816'/%3E%3Cpath d='M16 4l2.9 9.1L28 16l-9.1 2.9L16 28l-2.9-9.1L4 16l9.1-2.9z' fill='%23f5d075'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
 <style>[hidden]{display:none!important}.off{display:none!important}html,body{height:100%;margin:0;overflow:hidden;background:#02030a}</style>
-<link rel="stylesheet" href="css/style.css?v=2027.9">
+<link rel="stylesheet" href="css/style.css?v=2027.10">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
@@ -27,7 +27,7 @@
 <form class="stage" id="intro">
  <p class="eyebrow">A NEW CHAPTER BEGINS</p>
  <h1 class="gold intro-title">Ready for 2027?</h1>
- <p class="intro-sub">Step into a year of discipline, light &amp; big wins.</p>
+ <p class="intro-sub">Let's welcome 2027 with joy, warmth &amp; fireworks.</p>
  <input id="who" required maxlength="30" placeholder="Enter your name" aria-label="Your name" autocomplete="given-name">
  <div class="photo-pick-row">
   <button class="photo-chip" id="introPhotoBtn" type="button">📷 Add Your Photo (optional)</button>
@@ -41,10 +41,10 @@
 
 <input type="file" id="photoInput" accept="image/*" hidden>
 
-<!-- Stage 1: Motivational Farewell to 2026 -->
-<section class="stage story-stage off" id="storyBye" aria-live="polite" aria-label="Motivational farewell to 2026" hidden>
- <div class="hype-badge" id="newsBadge">LOCK IN &bull; 2027</div>
- <h1 class="gold story-bye-main" id="byeHeadline">2026 IS OVER...</h1>
+<!-- Stage 1: Warm Farewell to 2026 -->
+<section class="stage story-stage off" id="storyBye" aria-live="polite" aria-label="Farewell to 2026" hidden>
+ <div class="hype-badge" id="newsBadge">GOODBYE 2026</div>
+ <h1 class="gold story-bye-main" id="byeHeadline">THANK YOU, 2026...</h1>
  <p class="story-bye-punch" id="byePunch"></p>
  <p class="story-bye-tag" id="byeTag"></p>
 </section>
@@ -70,7 +70,7 @@
  <h1 class="hny-title" id="hnyTitle" aria-label="HAPPY NEW YEAR">HAPPY NEW YEAR</h1>
  <div class="year gold" id="year2027" role="button" tabindex="0" aria-label="2027. Click for a golden firework burst." title="Tap 2027 for a golden burst">2027</div>
  <div class="name" id="dear" aria-live="polite"></div>
- <p id="msg" class="wish-msg" role="button" tabindex="0" aria-live="polite" title="Tap for another motivational wish"></p>
+ <p id="msg" class="wish-msg" role="button" tabindex="0" aria-live="polite" title="Tap for another Happy New Year wish"></p>
  <div class="row">
   <button class="main" id="more" type="button">One More Surprise ✨</button>
   <button id="wishBtn" type="button">Next Wish ✨</button>
@@ -79,10 +79,10 @@
  </div>
 </main>
 
-<!-- Second Screen: 2027 Countdown, Golden Keepsake & Mindset Cards -->
-<section class="stage memories-stage off" id="memories" data-screen="memories" aria-label="2027 countdown, photo keepsake and mindset blessings" hidden>
- <p class="eyebrow">COUNTDOWN &amp; MINDSET</p>
- <h2 class="gold mem-title" id="memTitle">Rising in 2027</h2>
+<!-- Second Screen: 2027 Countdown, Golden Keepsake & New Year Wishes -->
+<section class="stage memories-stage off" id="memories" data-screen="memories" aria-label="2027 countdown, photo keepsake and New Year wishes" hidden>
+ <p class="eyebrow">CELEBRATE &amp; TREASURE</p>
+ <h2 class="gold mem-title" id="memTitle">Happy New Year 2027</h2>
 
  <div class="cd-card">
   <div class="cd-label">NEW YEAR 2027</div>
@@ -108,24 +108,24 @@
   </div>
 
   <div class="blessings-panel">
-   <p class="blessings-heading">2027 Pillars</p>
+   <p class="blessings-heading">New Year Wishes</p>
    <div class="blessings-grid" id="blessingsGrid">
-    <button class="blessing-card" type="button" data-theme="focus">
-     <span class="blessing-front"><strong>Focus &amp; Discipline</strong><small>Tap to reveal</small></span>
+    <button class="blessing-card" type="button" data-theme="health">
+     <span class="blessing-front"><strong>Health &amp; Happiness</strong><small>Tap to reveal</small></span>
      <span class="blessing-back"></span>
     </button>
-    <button class="blessing-card" type="button" data-theme="growth">
-     <span class="blessing-front"><strong>Growth &amp; Victory</strong><small>Tap to reveal</small></span>
+    <button class="blessing-card" type="button" data-theme="love">
+     <span class="blessing-front"><strong>Love &amp; Togetherness</strong><small>Tap to reveal</small></span>
      <span class="blessing-back"></span>
     </button>
-    <button class="blessing-card" type="button" data-theme="peace">
-     <span class="blessing-front"><strong>Peace &amp; Purpose</strong><small>Tap to reveal</small></span>
+    <button class="blessing-card" type="button" data-theme="success">
+     <span class="blessing-front"><strong>Success &amp; Bright Days</strong><small>Tap to reveal</small></span>
      <span class="blessing-back"></span>
     </button>
    </div>
    <div class="story-replay-row">
     <button class="photo-chip" id="replayTourBtn" type="button">▶ Full Tour</button>
-    <button class="photo-chip" id="replayByeBtn" type="button">🔥 2026 Drop</button>
+    <button class="photo-chip" id="replayByeBtn" type="button">✨ 2026 Farewell</button>
     <button class="photo-chip" id="fireBarrageBtn" type="button">🎆 Fireworks</button>
    </div>
   </div>
@@ -147,7 +147,7 @@
 <!-- Minimal 2-Tab Navigation Dock -->
 <nav class="dock off" id="dock" aria-label="Celebration screens" hidden>
  <button type="button" data-go="greet" class="active">✨ 2027</button>
- <button type="button" data-go="memories">🌟 Mindset</button>
+ <button type="button" data-go="memories">🌟 Wishes</button>
 </nav>
 
 <!-- Compact Top-Right Audio Controls + Luxury Song List Popup -->
@@ -194,6 +194,6 @@
 <div id="note" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-<script src="js/app.js?v=2027.9" defer></script>
+<script src="js/app.js?v=2027.10" defer></script>
 </body>
 </html>
